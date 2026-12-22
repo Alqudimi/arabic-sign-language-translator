@@ -68,6 +68,7 @@ class SignLanguagePredictor:
             self._session = self._make_onnx_session(self._onnx_path)
 
         self._class_order, self._labels = self._read_labels(bundle_dir)
+        self._class_biases = self._read_class_biases(bundle_dir)
         self._min_detection_confidence = min_detection_confidence
         self._video_landmarker = None
         self._image_landmarker = None
@@ -88,6 +89,16 @@ class SignLanguagePredictor:
 
         payload = json.loads((bundle_dir / "labels.json").read_text(encoding="utf-8"))
         return tuple(payload["class_order"]), payload["labels"]
+
+    @staticmethod
+    def _read_class_biases(bundle_dir: Path) -> np.ndarray | None:
+        """Optional per-class calibration biases shipped with the bundle."""
+        import json
+
+        path = bundle_dir / "class_biases.json"
+        if not path.is_file():
+            return None
+        return np.asarray(json.loads(path.read_text(encoding="utf-8"))["biases"])
 
     def _get_video_landmarker(self):
         """Create (once) the VIDEO-mode landmarker for the realtime loop."""
@@ -142,6 +153,12 @@ class SignLanguagePredictor:
                     self._bundle.model(torch.from_numpy(batch)).numpy()
                 )
         probabilities = _softmax(logits[0])
+        if self._class_biases is not None:
+            from arsl.modeling.calibration import apply_class_biases
+
+            probabilities = apply_class_biases(
+                probabilities.reshape(1, -1), self._class_biases
+            )[0]
         class_id = int(np.argmax(probabilities))
         return class_id, float(probabilities[class_id]), probabilities
 

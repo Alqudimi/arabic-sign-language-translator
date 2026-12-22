@@ -35,6 +35,7 @@ from arsl.constants import (
 )
 from arsl.data.cleaning import build_cleaned_dataset
 from arsl.logging_utils import get_logger
+from arsl.modeling.calibration import apply_class_biases, optimize_class_biases
 from arsl.modeling.datasets import build_feature_matrix, stratified_split_indices
 from arsl.modeling.evaluation import per_class_report, save_confusion_figure
 from arsl.modeling.models import build_model
@@ -189,12 +190,14 @@ def evaluate_ensemble(
 ) -> dict[str, object]:
     """Evaluate the ensemble on the held-out test split.
 
-    Produces the headline metrics.json + confusion.png in ``output_dir`` and
-    a per-source / plain-vs-TTA summary in ``campaign_dir``.
+    Produces the headline metrics.json + confusion.png (test-time augmented,
+    per-class calibrated) in ``output_dir``, the tuned class biases
+    (``class_biases.json``) used at inference, and a plain-vs-TTA-vs-
+    calibrated summary with per-source accuracy in ``campaign_dir``.
     """
     features, labels = build_feature_matrix(table)
     sources = np.asarray(table.column("source").to_pylist())
-    _, _, test_rows = stratified_split_indices(labels, training.split)
+    _, val_rows, test_rows = stratified_split_indices(labels, training.split)
     test_x, test_y = features[test_rows], labels[test_rows]
     test_sources = sources[test_rows]
 
@@ -204,7 +207,26 @@ def evaluate_ensemble(
 
     plain = ensemble_probability_matrix(members, test_x, TTAConfig(enabled=False))
     augmented = ensemble_probability_matrix(members, test_x, tta)
-    y_pred = augmented.argmax(axis=1)
+
+    logger.info("Tuning per-class calibration on the validation split...")
+    val_probs = ensemble_probability_matrix(members, features[val_rows], tta)
+    biases = optimize_class_biases(val_probs, labels[val_rows], len(CANONICAL_CLASS_ORDER))
+    calibrated = apply_class_biases(augmented, biases)
+    y_pred = calibrated.argmax(axis=1)
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "class_biases.json").write_text(
+        json.dumps(
+            {
+                "biases": [round(float(bias), 4) for bias in biases],
+                "class_order": list(CANONICAL_CLASS_ORDER),
+                "tuned_on": "validation split (never test)",
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
 
     from arsl.modeling.evaluation import compute_metrics
 
@@ -212,7 +234,8 @@ def evaluate_ensemble(
         "num_members": len(members),
         "test_rows": len(test_y),
         "overall_plain": compute_metrics(test_y, plain.argmax(axis=1)),
-        "overall_tta": compute_metrics(test_y, y_pred),
+        "overall_tta": compute_metrics(test_y, augmented.argmax(axis=1)),
+        "overall_calibrated": compute_metrics(test_y, y_pred),
         "per_source": {
             str(source): {
                 "rows": int(np.count_nonzero(test_sources == source)),
@@ -232,11 +255,10 @@ def evaluate_ensemble(
     ]
 
     payload = {
-        "overall": summary["overall_tta"],
+        "overall": summary["overall_calibrated"],
         "per_class": per_class,
         "worst_classes": sorted(per_class, key=lambda row: row["recall"])[:8],
     }
-    output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "metrics.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
     )
@@ -247,9 +269,11 @@ def evaluate_ensemble(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     logger.info(
-        "Ensemble: test acc %.4f (plain %.4f) | min class recall %.4f | %d classes < 99%%",
-        summary["overall_tta"]["accuracy"],
+        "Ensemble: test acc plain %.4f | tta %.4f | calibrated %.4f "
+        "| min class recall %.4f | %d classes < 99%%",
         summary["overall_plain"]["accuracy"],
+        summary["overall_tta"]["accuracy"],
+        summary["overall_calibrated"]["accuracy"],
         summary["min_class_recall"],
         len(summary["classes_below_99_recall"]),
     )
