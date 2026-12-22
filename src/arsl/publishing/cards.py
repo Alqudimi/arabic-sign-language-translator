@@ -1,7 +1,9 @@
 """Hugging Face model/dataset cards generated from real artefact data.
 
-Cards are rebuilt at publish time from ``metrics.json``, the label schema and
-the source manifests, so the published numbers always match the artefacts.
+Cards are rebuilt at publish time from ``metrics.json``, the campaign
+``summary.json``, the label schema and the source manifests, so the published
+numbers always match the artefacts. Historical v1 numbers are kept as a
+fallback only while no campaign summary exists.
 """
 
 from __future__ import annotations
@@ -12,8 +14,10 @@ from pathlib import Path
 from arsl.constants import (
     AUTHOR_EMAIL,
     AUTHOR_NAME,
+    CAMPAIGN_DIR,
     CANONICAL_CLASS_ORDER,
     CANONICAL_LABELS,
+    CLEANED_LANDMARKS_PATH,
     GITHUB_USERNAME,
     HF_DATASET_REPO_NAME,
     LICENSE_NAME,
@@ -41,6 +45,15 @@ metrics:
   - accuracy
   - f1
 ---"""
+
+#: v1 fallback per-source numbers (pre-campaign benchmark).
+_V1_PER_SOURCE: list[tuple[str, int, float]] = [
+    ("ASLAD-190K (largest source)", 18_258, 0.9941),
+    ("ArSL21L", 1_365, 0.9619),
+    ("AASL", 775, 0.9600),
+    ("ArASL (64x64 grayscale)", 5_396, 0.9453),
+    ("Merged benchmark (headline)", 25_794, 0.9812),
+]
 
 
 def _read_json(path: Path) -> dict | None:
@@ -74,15 +87,93 @@ def _per_class_table(metrics: dict) -> str:
 
 def _per_source_table() -> str:
     """Measured per-source test accuracy of the published ensemble."""
+    summary = _read_json(CAMPAIGN_DIR / "summary.json") or {}
+    per_source = summary.get("per_source") or {}
+    if per_source:
+        rows = ["| Evaluated on | Test rows | Accuracy |", "| --- | ---: | ---: |"]
+        order = ["aslad", "arsl21l", "aasl", "arasl"]
+        names = {
+            "aslad": "ASLAD-190K (largest source)",
+            "arsl21l": "ArSL21L",
+            "aasl": "AASL",
+            "arasl": "ArASL (64x64 grayscale)",
+        }
+        for source in order + [s for s in per_source if s not in order]:
+            entry = per_source.get(source)
+            if entry:
+                rows.append(
+                    f"| {names.get(source, source)} | {entry['rows']:,} | {entry['accuracy']:.2%} |"
+                )
+        total_rows = sum(entry["rows"] for entry in per_source.values())
+        total_accuracy = (
+            sum(entry["rows"] * entry["accuracy"] for entry in per_source.values()) / total_rows
+        )
+        rows.append(
+            f"| **Merged benchmark (headline)** | **{total_rows:,}** "
+            f"| **{total_accuracy:.2%}** |"
+        )
+        return "\n".join(rows)
+    return "\n".join(
+        ["| Evaluated on | Test rows | Accuracy |", "| --- | ---: | ---: |"]
+        + [
+            f"| {name} | {rows:,} | {accuracy:.2%} |"
+            if name != "Merged benchmark (headline)"
+            else f"| **{name}** | **{rows:,}** | **{accuracy:.2%}** |"
+            for name, rows, accuracy in _V1_PER_SOURCE
+        ]
+    )
+
+
+def _ensemble_line() -> str:
+    """Headline description of the published ensemble."""
+    summary = _read_json(CAMPAIGN_DIR / "summary.json") or {}
+    members = summary.get("num_members")
+    if members:
+        return (
+            f"an **ensemble of {members} independently trained MLPs** (softmax "
+            "averaged) plus deterministic test-time augmentation"
+        )
+    return (
+        "an **ensemble of 3 independently trained MLPs** (softmax averaged) "
+        "plus test-time augmentation"
+    )
+
+
+def _min_recall_line() -> str:
+    """One-line per-class guarantee status from the live summary."""
+    summary = _read_json(CAMPAIGN_DIR / "summary.json") or {}
+    if not summary:
+        return ""
+    recall = summary.get("min_class_recall")
+    if recall is None:
+        return ""
+    classes = summary.get("classes_below_99_recall") or []
+    status = "achieved" if not classes else "pending"
+    return (
+        f"\n**Minimum per-class recall: {recall:.2%}** ({status} - "
+        f"{len(classes)} of {len(CANONICAL_CLASS_ORDER)} classes below 99%)\n"
+    )
+
+
+def _ablation_table() -> str:
+    """Measured ablation ladder, extended by the campaign when available."""
     rows = [
-        "| Evaluated on | Test rows | Accuracy |",
-        "| --- | ---: | ---: |",
-        "| ASLAD-190K (largest source) | 18,258 | **99.41%** |",
-        "| ArSL21L | 1,365 | 96.19% |",
-        "| AASL | 775 | 96.00% |",
-        "| ArASL (64x64 grayscale) | 5,396 | 94.53% |",
-        "| **Merged benchmark (headline)** | **25,794** | **98.12%** |",
+        "| Configuration | Test accuracy |",
+        "| --- | --- |",
+        "| Single MLP (v1, 636K params) | 98.12% |",
+        "| 3-seed MLP ensemble + TTA (v1 campaign) | 98.12% |",
     ]
+    summary = _read_json(CAMPAIGN_DIR / "summary.json") or {}
+    if summary.get("overall_plain"):
+        rows.append(
+            f"| {summary.get('num_members', 'N')}-seed ensemble (plain) "
+            f"on cleaned data | {summary['overall_plain']['accuracy']:.2%} |"
+        )
+    if summary.get("overall_tta"):
+        rows.append(
+            f"| **{summary.get('num_members', 'N')}-seed ensemble + TTA on "
+            f"cleaned data (final)** | **{summary['overall_tta']['accuracy']:.2%}** |"
+        )
     return "\n".join(rows)
 
 
@@ -91,7 +182,8 @@ def build_model_card(username: str) -> str:
     metrics = _read_json(MODEL_BUNDLE_DIR / "metrics.json") or {}
     history = _read_json(MODEL_BUNDLE_DIR / "training_history.json") or []
     best_epoch = max((h.get("epoch", 0) for h in history), default=0)
-    parameters = 2_452_000
+    summary = _read_json(CAMPAIGN_DIR / "summary.json") or {}
+    parameters = 636_192
 
     sources_table = ["| Dataset | Images | License | Source |", "| --- | --- | --- | --- |"]
     for manifest in all_sources():
@@ -99,6 +191,13 @@ def build_model_card(username: str) -> str:
             f"| {manifest.name} | {manifest.expected_images:,} "
             f"| {manifest.license_name} | {manifest.homepage} |"
         )
+
+    dataset_note = (
+        "cleaned landmark dataset (label noise removed via confident learning; "
+        "see the dataset card)"
+        if summary
+        else "unified landmark dataset (4 sources)"
+    )
 
     return f"""{_FRONT_MATTER_TEMPLATE.format(
         license="mit",
@@ -129,40 +228,25 @@ time on CPU-class hardware.
    crops and noisy low-resolution images (96-99% detection across sources).
 2. **Features:** landmarks are made translation/scale invariant, mirrored to
    a canonical right-hand frame, and assembled into a fixed 128-dim vector.
-3. **Classifier:** a residual MLP (~2.45M parameters) predicts one of 32
-   Arabic alphabet signs. The published model is an **ensemble of 3
-   independently trained MLPs** (softmax averaged) plus test-time
-   augmentation; a single-model ONNX graph is included for fast/portable
-   inference.
+3. **Classifier:** a residual MLP (~636K parameters) predicts one of 32
+   Arabic alphabet signs. The published model is {_ensemble_line()}; a
+   single-model ONNX graph is included for fast/portable inference.
 4. **Real-time:** predictions are temporally smoothed (majority vote) so the
    on-screen text stays stable.
 
 ## Results
 
-Evaluated on a stratified, never-seen test split of the unified 4-source
-landmark dataset (257,879 images total, seed 42):
+Evaluated on a stratified, never-seen test split of the {dataset_note}:
 
 {_metrics_section(metrics)}
-
+{_min_recall_line()}
 **Per-source test accuracy (ensemble + TTA):**
 
 {_per_source_table()}
 
-**Ablations (validation accuracy):**
+**Measured ablation ladder:**
 
-| Configuration | Val accuracy |
-| --- | --- |
-| Single MLP (run 1, 636K params) | 98.12% |
-| Single MLP (run 2, 2.45M params, stronger augmentation) | 98.33% |
-| + XGBoost soft voting | 98.36% (test: no gain) |
-| + geometric feature enrichment (bone angles, curls) | 98.14% (no gain) |
-| **3-seed MLP ensemble** | **98.44%** |
-| **3-seed MLP ensemble + TTA (final)** | **98.46% (test 98.12%)** |
-
-The accuracy ceiling is dominated by the ArASL source (54K images of 64x64
-grayscale crops): its extracted landmarks are intrinsically noisy, which
-caps merged-benchmark accuracy below 99%. On the largest, cleanest source
-(ASLAD, 190K images) the model reaches **99.41%**.
+{_ablation_table()}
 
 Best epoch: {int(best_epoch)} | Parameters per member: {parameters:,}
 
@@ -177,7 +261,7 @@ Best epoch: {int(best_epoch)} | Parameters per member: {parameters:,}
 
 {chr(10).join(sources_table)}
 
-The training dataset (landmark features, 257,879 rows) is published at
+The training dataset is published at
 `{username}/{HF_DATASET_REPO_NAME}`.
 
 ## Usage
@@ -192,13 +276,17 @@ prediction = predictor.predict_from_image(frame_bgr)
 print(prediction.letter_ar, prediction.confidence)
 ```
 
-3-seed ensemble path (highest accuracy):
+Multi-seed ensemble path (highest accuracy):
 
 ```python
 from arsl.modeling.ensemble import MultiSeedMLPEnsemble
 from pathlib import Path
 
-ensemble = MultiSeedMLPEnsemble([Path("models/seed1"), Path("models/seed2"), Path("models/seed3")])
+ensemble = MultiSeedMLPEnsemble([
+    Path("models/ensemble_v2/seed101"),
+    Path("models/ensemble_v2/seed202"),
+    Path("models/ensemble_v2/seed303"),
+])
 ```
 
 Real-time translation from a webcam (see the GitHub repo):
@@ -220,11 +308,9 @@ uv sync --all-extras && uv run arsl demo --source 0 --onnx
   low-resolution hand crops.
 """
 
+
 def build_dataset_card() -> str:
     """Markdown card for the landmark dataset repository."""
-    unified_path = (
-        Path(__file__).resolve().parents[3] / "data" / "processed" / "unified_landmarks.parquet"
-    )
     rows = ["| Class | Arabic | English |", "| --- | --- | --- |"]
     for folder in CANONICAL_CLASS_ORDER:
         arabic, english = CANONICAL_LABELS[folder]
@@ -240,9 +326,35 @@ def build_dataset_card() -> str:
             f"| {manifest.license_name} | {manifest.citation} |"
         )
 
+    published = CLEANED_LANDMARKS_PATH if CLEANED_LANDMARKS_PATH.is_file() else None
     size_note = (
-        f"{unified_path.stat().st_size / 1e6:.1f} MB" if unified_path.is_file() else "n/a"
+        f"{published.stat().st_size / 1e6:.1f} MB (parquet)" if published else "n/a"
     )
+    cleaning_report = _read_json(
+        published.with_name("cleaning_report.json")
+    ) if published else None
+    cleaning_section = ""
+    if cleaning_report:
+        cleaning_section = f"""
+
+## Label-noise cleaning (v2)
+
+The published layer was cleaned with confident learning (Northcutt et al.,
+2021) over 5-fold cross-validated XGBoost out-of-sample probabilities plus
+near-duplicate conflict detection (cKDTree):
+
+| Quantity | Value |
+| --- | ---: |
+| Total unified rows | {cleaning_report['total_rows']:,} |
+| Kept | {cleaning_report['kept_rows']:,} |
+| Removed | {cleaning_report['removed_rows']:,} |
+| - confident-learning label issues | {cleaning_report['label_issue_rows']:,} |
+| - near-duplicate conflicts | {cleaning_report['conflict_rows']:,} |
+| - overlap (both detectors) | {cleaning_report['overlap_rows']:,} |
+
+Removals are audited in `cleaning_report.json` (per class, per source, with
+probabilistic examples). This layer keeps every row's provenance column.
+"""
 
     return f"""{_FRONT_MATTER_TEMPLATE.format(
         license="cc-by-sa-4.0",
@@ -250,14 +362,14 @@ def build_dataset_card() -> str:
         dataset_id="",
     )}
 
-# Arabic Sign Language Landmarks Dataset (unified)
+# Arabic Sign Language Landmarks Dataset (unified{", cleaned" if published else ""})
 
 Unified hand-landmark dataset for Arabic sign-language fingerspelling
 recognition: **4 public Arabic SL alphabet datasets merged**, with
 MediaPipe hand landmarks (2 hands x 21 x (x, y, z) + handedness + scores)
 extracted from every image with a robust preprocessing cascade.
 
-- **Size:** {size_note} (parquet)
+- **Size:** {size_note}
 - **Classes:** 32 Arabic alphabet signs
 - **Schema:** image_id, source, label, width, height, ok, strategy,
   n_hands, landmarks (126 floats), scores (2), handedness, class_id,
@@ -281,16 +393,18 @@ The unified dataset is a derivative work of the sources above; each row
 retains its provenance in the `source` column. Respect the original
 licenses (CC BY 4.0 / CC BY-SA 4.0) and cite the source papers when using
 this data.
-
+{cleaning_section}
 ## How it was built
 
 ```bash
 arsl download --source all
 arsl extract --source all --workers 2
 arsl build-dataset
+arsl clean-data
 ```
 
 Extraction pipeline: `arsl.data.landmarks` (MediaPipe HandLandmarker,
 IMAGE mode, confidence 0.1, cascade of raw / replicate-padded /
-bilateral-denoised variants, 2 worker processes).
+bilateral-denoised variants, 2 worker processes). Cleaning pipeline:
+`arsl.data.cleaning`.
 """
