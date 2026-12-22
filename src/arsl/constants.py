@@ -32,8 +32,13 @@ MODELS_DIR = PROJECT_ROOT / "models"
 OUTPUTS_DIR = PROJECT_ROOT / "outputs"
 
 UNIFIED_LANDMARKS_PATH = PROCESSED_DATA_DIR / "unified_landmarks.parquet"
+CLEANED_LANDMARKS_PATH = PROCESSED_DATA_DIR / "cleaned_landmarks.parquet"
+CLEANING_REPORT_PATH = PROCESSED_DATA_DIR / "cleaning_report.json"
 LABEL_MAPPING_PATH = PROCESSED_DATA_DIR / "label_mappings.json"
 MODEL_BUNDLE_DIR = MODELS_DIR / "bundle"
+ENSEMBLE_DIR = MODELS_DIR / "ensemble_v2"
+CAMPAIGN_DIR = OUTPUTS_DIR / "campaign"
+CAMPAIGN_JOURNAL_PATH = CAMPAIGN_DIR / "campaign_journal.json"
 ONNX_MODEL_PATH = MODEL_BUNDLE_DIR / "model.onnx"
 
 # --- Landmark geometry ------------------------------------------------------------
@@ -42,6 +47,10 @@ LANDMARK_COORDINATES = 3
 # Wrist landmark index and the middle-finger MCP joint used as the scale anchor.
 WRIST_INDEX = 0
 HAND_SCALE_ANCHOR_INDEX = 9
+
+# --- Ensemble ----------------------------------------------------------------------
+#: Directory name of a single seed's model bundle inside ``ENSEMBLE_DIR``.
+ENSEMBLE_MEMBER_DIRNAME = "seed{}"
 
 # --- Canonical class schema (32 Arabic sign-language alphabet signs) ---------------
 #: source folder name -> (arabic letter, english transliteration).

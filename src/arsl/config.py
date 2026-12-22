@@ -49,6 +49,46 @@ class SplitConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class CleaningConfig:
+    """Label-noise cleaning settings (confident learning + duplicate conflicts)."""
+
+    #: Stratified CV folds used to obtain out-of-sample probabilities.
+    n_folds: int = 5
+    #: Seed of the CV fold shuffling.
+    seed: int = 42
+    #: XGBoost trees per fold (fixed-count, no early stopping: deterministic).
+    n_estimators: int = 350
+    #: XGBoost maximum tree depth.
+    max_depth: int = 8
+    #: XGBoost learning rate.
+    learning_rate: float = 0.20
+    #: Two rows whose primary-hand shapes are closer than this L2 distance
+    #: are near-duplicates (augmented copies of one pose).
+    duplicate_radius: float = 0.02
+    #: A row is label noise when at least this share of its near-duplicate
+    #: neighbours carries a different label (majority side stays).
+    disagreement_threshold: float = 0.50
+    #: Rows shown in the audit-trail examples of the cleaning report.
+    report_example_rows: int = 25
+
+
+@dataclass(frozen=True, slots=True)
+class TTAConfig:
+    """Deterministic test-time augmentation over the primary-hand block."""
+
+    enabled: bool = True
+    #: (rotation degrees, scale factor) views; the identity view is implicit.
+    views: tuple[tuple[float, float], ...] = (
+        (-12.0, 1.0),
+        (-6.0, 1.0),
+        (6.0, 1.0),
+        (12.0, 1.0),
+        (0.0, 0.92),
+        (0.0, 1.08),
+    )
+
+
+@dataclass(frozen=True, slots=True)
 class AugmentationConfig:
     """On-the-fly landmark augmentation (applied to the training set only)."""
 
@@ -58,6 +98,8 @@ class AugmentationConfig:
     translation_std: float = 0.01
     gaussian_noise_std: float = 0.005
     probability: float = 0.85
+    #: Seed of the augmentation RNG; different ensemble members use different seeds.
+    seed: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,6 +136,25 @@ class TrainingConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class CampaignConfig:
+    """Improvement-campaign orchestration settings."""
+
+    #: Random seeds of the ensemble members (one model per seed).
+    seeds: tuple[int, ...] = (101, 202, 303, 404, 505)
+    #: Train on the cleaned dataset (falls back to the unified one).
+    use_cleaned: bool = True
+    #: Publish strong results to Hugging Face immediately after each milestone.
+    publish_milestones: bool = True
+    #: Per-member training configuration (shared architecture, own seed).
+    training: TrainingConfig = field(default_factory=lambda: TrainingConfig(
+        model=ModelConfig(dropout=0.10),
+        optimizer=OptimizerConfig(epochs=160, early_stopping_patience=20),
+    ))
+    #: Test-time augmentation applied when evaluating the ensemble.
+    tta: TTAConfig = field(default_factory=TTAConfig)
+
+
+@dataclass(frozen=True, slots=True)
 class SmoothingConfig:
     """Real-time prediction smoothing."""
 
@@ -109,6 +170,8 @@ class PipelineConfig:
     extraction: ExtractionConfig = field(default_factory=ExtractionConfig)
     training: TrainingConfig = field(default_factory=TrainingConfig)
     smoothing: SmoothingConfig = field(default_factory=SmoothingConfig)
+    cleaning: CleaningConfig = field(default_factory=CleaningConfig)
+    campaign: CampaignConfig = field(default_factory=CampaignConfig)
 
 
 def _to_builtin(value: Any) -> Any:

@@ -23,6 +23,10 @@ class ExtractionError(ArslError):
     """Hand-landmark extraction encountered an unrecoverable problem."""
 
 
+class DataError(ArslError):
+    """A dataset violates its contract (nulls, degenerate geometry, bad schema)."""
+
+
 class UnknownSourceError(ArslError):
     """A data source id is not present in the source registry."""
 

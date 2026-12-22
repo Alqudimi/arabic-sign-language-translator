@@ -51,6 +51,30 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
     subparsers.add_parser("build-dataset", help="Unify per-source landmarks into one dataset.")
 
+    clean = subparsers.add_parser(
+        "clean-data", help="Remove label noise (confident learning + shape conflicts)."
+    )
+    clean.add_argument(
+        "--keep-report", action="store_true",
+        help="Only print the existing cleaning report; no re-run.",
+    )
+
+    campaign = subparsers.add_parser(
+        "campaign", help="Run the improvement campaign (clean -> ensemble -> publish)."
+    )
+    campaign.add_argument(
+        "--skip-clean", action="store_true",
+        help="Train on the unified dataset instead of the cleaned one.",
+    )
+    campaign.add_argument(
+        "--no-publish", action="store_true",
+        help="Disable milestone publishing to Hugging Face.",
+    )
+    campaign.add_argument(
+        "--seeds", type=str, default=None,
+        help="Comma-separated ensemble member seeds.",
+    )
+
     train = subparsers.add_parser("train", help="Train the landmark classifier.")
     train.add_argument("--bundle-dir", type=Path, default=MODEL_BUNDLE_DIR)
 
@@ -136,6 +160,54 @@ def _command_build_dataset() -> int:
     return 0
 
 
+def _command_clean_data(args: argparse.Namespace) -> int:
+    import json
+
+    from arsl.constants import CLEANING_REPORT_PATH
+    from arsl.data.cleaning import build_cleaned_dataset
+
+    if args.keep_report:
+        logger.info("%s", CLEANING_REPORT_PATH.read_text(encoding="utf-8"))
+        return 0
+    report = build_cleaned_dataset()
+    logger.info(
+        "Cleaning report: kept=%d removed=%d (report: %s)",
+        report.kept_rows, report.removed_rows, CLEANING_REPORT_PATH,
+    )
+    print(json.dumps({
+        "kept_rows": report.kept_rows,
+        "removed_rows": report.removed_rows,
+        "label_issue_rows": report.label_issue_rows,
+        "conflict_rows": report.conflict_rows,
+    }, indent=2))
+    return 0
+
+
+def _command_campaign(args: argparse.Namespace) -> int:
+    import json
+
+    from arsl.config import CampaignConfig
+    from arsl.modeling.campaign import run_campaign
+
+    seeds = tuple(int(s) for s in args.seeds.split(",")) if args.seeds else None
+    config = CampaignConfig(
+        seeds=seeds or CampaignConfig().seeds,
+        use_cleaned=not args.skip_clean,
+        publish_milestones=not args.no_publish,
+    )
+    summary = run_campaign(config)
+    print(json.dumps(
+        {
+            "test_accuracy": summary["overall_tta"]["accuracy"],
+            "min_class_recall": summary["min_class_recall"],
+            "classes_below_99_recall": summary["classes_below_99_recall"],
+        },
+        ensure_ascii=False,
+        indent=2,
+    ))
+    return 0
+
+
 def _command_train(args: argparse.Namespace) -> int:
     from arsl.modeling.train_pipeline import train_model
 
@@ -188,6 +260,8 @@ _COMMANDS = {
     "download": _command_download,
     "extract": _command_extract,
     "build-dataset": _command_build_dataset,
+    "clean-data": _command_clean_data,
+    "campaign": _command_campaign,
     "train": _command_train,
     "evaluate": _command_evaluate,
     "demo": _command_demo,
