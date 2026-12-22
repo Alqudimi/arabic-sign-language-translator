@@ -175,21 +175,24 @@ def _current_head(repo):
 
 
 def _update_repository_metadata(repo) -> None:
+    """Set homepage, disable the wiki, and replace the topic list."""
     try:
-        repo.edit(
-            homepage=PROJECT_URL,
-            has_wiki=False,
-            topics=[
+        repo.edit(homepage=PROJECT_URL, has_wiki=False)
+    except Exception as error:
+        logger.warning("Repository metadata update skipped: %s", error)
+    try:
+        repo.replace_topics(
+            [
                 "arabic-sign-language",
                 "mediapipe",
                 "deep-learning",
                 "accessibility",
                 "real-time-translation",
                 "pytorch",
-            ],
+            ]
         )
     except Exception as error:
-        logger.warning("Repository metadata update skipped: %s", error)
+        logger.warning("Topics update skipped: %s", error)
 
 
 def _is_text(path: Path) -> bool:
