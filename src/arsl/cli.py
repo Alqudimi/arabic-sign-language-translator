@@ -176,7 +176,7 @@ def _command_publish_hf(args: argparse.Namespace) -> int:
     return 0
 
 
-def _command_publish_gh(args: argparse.Namespace) -> int:  # noqa: ARG001 - uniform handler signature
+def _command_publish_gh(args: argparse.Namespace) -> int:  # uniform handler signature
     from arsl.publishing.github_publisher import publish_repository
 
     publish_repository()
