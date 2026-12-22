@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software or the accompanying landmark dataset, please cite
+  both this project and the original source datasets listed in the README.
+title: Arabic Sign Language Translator
+type: software
+authors:
+  - given-names: Abdulaziz
+    family-names: Mohammed
+    surname: Alqudimi
+    email: abodx1234freey@gmail.com
+identifiers:
+  - type: url
+    value: https://github.com/Alqudimi/arabic-sign-language-translator
+repository-code: https://github.com/Alqudimi/arabic-sign-language-translator
+abstract: >-
+  Real-time Arabic Sign Language (ArSL) to Arabic text translation built on
+  MediaPipe hand landmarks and deep learning. The pipeline unifies four public
+  Arabic sign-language alphabet datasets (~266,000 images, 32 classes),
+  extracts robust hand-landmark features with a preprocessing cascade for
+  tight crops and noisy low-resolution images, trains a lightweight residual
+  MLP classifier, and provides real-time webcam translation with temporal
+  smoothing.
+keywords:
+  - arabic-sign-language
+  - mediapipe
+  - hand-landmarks
+  - deep-learning
+  - accessibility
+  - real-time-translation
+license: MIT

@@ -1,0 +1,91 @@
+[project]
+name = "arabic-sign-language-translator"
+version = "1.0.0"
+description = "Real-time Arabic Sign Language to Arabic text translation using MediaPipe landmarks and deep learning."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "Abdulaziz Mohammed Alqudimi", email = "abodx1234freey@gmail.com" },
+]
+keywords = [
+    "arabic-sign-language",
+    "mediapipe",
+    "landmarks",
+    "deep-learning",
+    "accessibility",
+    "real-time-translation",
+]
+requires-python = ">=3.11,<3.13"
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+    "Topic :: Text Processing :: Linguistic",
+]
+dependencies = [
+    "huggingface-hub>=0.24",
+    "matplotlib>=3.8",
+    "mediapipe>=0.10.14,<0.11",
+    "numpy>=1.26,<3.0",
+    "onnx>=1.16",
+    "onnxruntime>=1.17",
+    "opencv-contrib-python>=4.9",
+    "pandas>=2.1",
+    "pyarrow>=15.0",
+    "pygithub>=2.3",
+    "pyyaml>=6.0",
+    "requests>=2.31",
+    "scikit-learn>=1.4",
+    "torch>=2.2",
+    "tqdm>=4.66",
+    "xgboost>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.5",
+]
+
+[project.scripts]
+arsl = "arsl.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/arsl"]
+
+[tool.uv]
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "scripts", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "RUF"]
+ignore = ["ISC001"]
+
+[tool.ruff.lint.per-file-ignores]
+# constants.py holds Arabic-letter data tables; confusable-character
+# diagnostics (Arabic alef vs Latin l) are false positives there.
+"src/arsl/constants.py" = ["RUF001", "RUF002"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
