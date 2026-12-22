@@ -57,11 +57,14 @@ class CleaningConfig:
     #: Seed of the CV fold shuffling.
     seed: int = 42
     #: XGBoost trees per fold (fixed-count, no early stopping: deterministic).
-    n_estimators: int = 350
+    #: Multi:softprob builds num_class trees per round, so this stays modest:
+    #: enough rounds for stable out-of-sample probabilities, not for a
+    #: leaderboard score.
+    n_estimators: int = 100
     #: XGBoost maximum tree depth.
-    max_depth: int = 8
+    max_depth: int = 7
     #: XGBoost learning rate.
-    learning_rate: float = 0.20
+    learning_rate: float = 0.25
     #: Two rows whose primary-hand shapes are closer than this L2 distance
     #: are near-duplicates (augmented copies of one pose).
     duplicate_radius: float = 0.02
@@ -146,9 +149,12 @@ class CampaignConfig:
     #: Publish strong results to Hugging Face immediately after each milestone.
     publish_milestones: bool = True
     #: Per-member training configuration (shared architecture, own seed).
+    #: v1 evidence: wider members scored higher val accuracy (636K params ->
+    #: 98.12%, 2.45M -> 98.33%); (384, 640, 640, 384) sits near the sweet
+    #: spot of accuracy per CPU-hour.
     training: TrainingConfig = field(default_factory=lambda: TrainingConfig(
-        model=ModelConfig(dropout=0.10),
-        optimizer=OptimizerConfig(epochs=160, early_stopping_patience=20),
+        model=ModelConfig(hidden_dims=(384, 640, 640, 384), dropout=0.10),
+        optimizer=OptimizerConfig(epochs=140, early_stopping_patience=18),
     ))
     #: Test-time augmentation applied when evaluating the ensemble.
     tta: TTAConfig = field(default_factory=TTAConfig)
