@@ -313,7 +313,13 @@ uv sync --all-extras && uv run arsl demo --source 0 --onnx
 
 def _current_published_parquet() -> Path | None:
     """The parquet the dataset publisher currently ships, if any."""
-    for candidate in (VERIFIED_LANDMARKS_PATH, CLEANED_LANDMARKS_PATH):
+    ordered = (
+        VERIFIED4_LANDMARKS_PATH,
+        VERIFIED2_LANDMARKS_PATH,
+        VERIFIED_LANDMARKS_PATH,
+        CLEANED_LANDMARKS_PATH,
+    )
+    for candidate in ordered:
         if candidate.is_file():
             return candidate
     return UNIFIED_LANDMARKS_PATH if UNIFIED_LANDMARKS_PATH.is_file() else None
@@ -342,28 +348,37 @@ def _cleaning_section(published: Path | None) -> str:
     if published is None:
         return ""
     base = published.parent
+    reports: list[tuple[str, dict]] = []
     cleaning = _read_json(base / "cleaning_report.json")
-    verification = _read_json(base / "verification_report.json")
-    if not cleaning and not verification:
+    if cleaning:
+        reports.append(("Round 1 - confident-learning cleaning", cleaning))
+    early_verification = _read_json(base / "verification_report.json")
+    if early_verification:
+        reports.append(("Round 2 - label verification", early_verification))
+    for index in range(3, 9):
+        report = _read_json(base / f"verification_round{index}_report.json")
+        if report:
+            reports.append((f"Round {index} - label verification", report))
+    if not reports:
         return ""
     parts = ["\n## Label-noise cleaning and verification\n"]
-    if cleaning:
-        parts.append(_round_table(
-            "Round 1 - confident-learning cleaning",
-            cleaning,
-            "Confident learning (Northcutt et al., 2021) over 5-fold "
-            "cross-validated XGBoost out-of-sample probabilities plus "
-            "near-duplicate conflict detection (cKDTree):",
-        ))
-    if verification:
-        parts.append(_round_table(
-            "Round 2 - label verification",
-            verification,
-            "Rows whose out-of-sample probability of their own label fell "
-            "below 0.05 (essentially-certain wrong labels) were removed. "
-            "Split membership is stored as a column and never re-assigned, "
-            "so later evaluations stay leak-free without retraining:",
-        ))
+    notes = {
+        1: "Confident learning (Northcutt et al., 2021) over 5-fold "
+           "cross-validated XGBoost out-of-sample probabilities plus "
+           "near-duplicate conflict detection (cKDTree):",
+        2: "Rows whose out-of-sample probability of their own label fell "
+           "below 0.05 (essentially-certain wrong labels) were removed. "
+           "Split membership is stored as a column and never re-assigned, "
+           "so later evaluations stay leak-free without retraining:",
+    }
+    for title, report in reports:
+        index = int(title.split(" ")[1])
+        note = notes.get(
+            index,
+            "The same independent-family cross-validated scorer re-verified "
+            "the surviving layer with the 0.05 out-of-sample rule:",
+        )
+        parts.append(_round_table(title, report, note))
     parts.append(
         "\nRemovals are audited per class, per source and with probabilistic "
         "examples in the report files. Every row keeps its provenance columns.\n"

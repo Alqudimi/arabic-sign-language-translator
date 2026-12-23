@@ -29,6 +29,8 @@ from arsl.constants import (
     PROCESSED_DATA_DIR,
     PROJECT_URL,
     UNIFIED_LANDMARKS_PATH,
+    VERIFIED2_LANDMARKS_PATH,
+    VERIFIED4_LANDMARKS_PATH,
     VERIFIED_LANDMARKS_PATH,
 )
 from arsl.env import get_credential
@@ -52,13 +54,19 @@ def _create_repo(api: HfApi, repo_id: str, repo_type: str) -> None:
 
 
 def _current_dataset_parquet() -> Path:
-    """The strongest published dataset variant: verified > cleaned > unified."""
-    for candidate in (VERIFIED_LANDMARKS_PATH, CLEANED_LANDMARKS_PATH, UNIFIED_LANDMARKS_PATH):
+    """The strongest published dataset variant (deepest verification first)."""
+    ordered = (
+        VERIFIED4_LANDMARKS_PATH,
+        VERIFIED2_LANDMARKS_PATH,
+        VERIFIED_LANDMARKS_PATH,
+        CLEANED_LANDMARKS_PATH,
+        UNIFIED_LANDMARKS_PATH,
+    )
+    for candidate in ordered:
         if candidate.is_file():
             return candidate
     raise PublishError(
-        f"No dataset parquet at {VERIFIED_LANDMARKS_PATH}, "
-        f"{CLEANED_LANDMARKS_PATH} or {UNIFIED_LANDMARKS_PATH}"
+        "No dataset parquet in " + ", ".join(str(path) for path in ordered)
     )
 
 
