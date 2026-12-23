@@ -53,9 +53,12 @@ def main() -> None:
 
     print("\n== Error confidence structure ==")
     given = probs[np.arange(len(test_y)), test_y]
-    print(f"errors with model confidence > 0.90: {int((errors & (probs.max(axis=1) > 0.90)).sum())}")
-    print(f"errors where given-label prob < 0.05: {int((errors & (given < 0.05)).sum())}")
-    print(f"errors where given-label prob < 0.20: {int((errors & (given < 0.20)).sum())}")
+    confident = errors & (probs.max(axis=1) > 0.90)
+    very_low = errors & (given < 0.05)
+    low = errors & (given < 0.20)
+    print(f"errors with model confidence > 0.90: {int(confident.sum())}")
+    print(f"errors where given-label prob < 0.05: {int(very_low.sum())}")
+    print(f"errors where given-label prob < 0.20: {int(low.sum())}")
 
     print("\n== Given-label prob distribution of errors ==")
     for lo, hi in ((0.0, 0.05), (0.05, 0.1), (0.1, 0.3), (0.3, 0.6), (0.6, 1.01)):
