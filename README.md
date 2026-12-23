@@ -9,7 +9,7 @@
 </div>
 
 > **الروابط | Links**
-> - Landmark dataset (258K rows): https://huggingface.co/datasets/eng7mi/arabic-sign-language-landmarks-dataset
+> - Landmark dataset (253,663 verified rows): https://huggingface.co/datasets/eng7mi/arabic-sign-language-landmarks-dataset
 > - Trained model: https://huggingface.co/eng7mi/arabic-sign-language-translator
 > - Source code: https://github.com/Alqudimi/arabic-sign-language-translator
 
@@ -47,21 +47,24 @@ Webcam frame
 
 ## Results | النتائج
 
-Evaluated on a stratified, never-seen test split of the **verified**
-landmark dataset (253,663 rows after two rounds of label-noise removal,
-seed 42, frozen split column):
+Evaluated on stratified, never-seen test splits (seed 42, frozen
+`split` column) of the **verified** landmark lineage: the v3+v2 union on
+the round-2 verified layer (253,663 rows), and the final v5 campaign on
+the deepest verified layer (25,081 test rows):
 
 | Metric | Value |
 | --- | --- |
-| **Overall test accuracy (10-member union ensemble + TTA)** | **99.31%** |
-| Macro F1 | 99.31% |
-| Per-class recall | min 98.56% / mean 99.31% / max 100% |
+| **Overall test accuracy (v5 final: ensemble + TTA + calibration)** | **99.38%** |
+| Macro precision / recall / F1 | 99.39% / 99.38% / 99.39% |
+| Per-class recall | min 98.54% (ى) / mean 99.38% / max 100% |
+| Bundle-root member (v5) | seed 1111 · best val acc 99.35% · 113 epochs |
+| Parameters per member (v5) | 636K |
+| Previous best (v3+v2 10-member union) | 99.31% |
 | Original merged benchmark (v1, no cleaning) | 98.12% |
-| Parameters per member | 1.05M |
 | Inference speed (ONNX, CPU) | < 1 ms per frame |
 
-Per-source test accuracy (union ensemble): ASLAD **99.64%** · ArASL
-97.86% · ArSL21L 98.07% · AASL 98.78%. The original v1 ceiling (98.12%)
+Per-source test accuracy (v5): ASLAD **99.71%** · ArASL **98.49%** ·
+ArSL21L **98.47%** · AASL **98.91%**. The original v1 ceiling (98.12%)
 was dominated by label noise: 44% of the residual test errors carried a
 given-label probability below 0.05. Two audited verification rounds
 (confident learning + a 0.05 out-of-sample probability floor) removed
@@ -74,7 +77,13 @@ and probabilistic examples in the dataset repository.
 | v2: 5-seed ensemble, cleaned data | 98.35% |
 | v2 ensemble on verified test | 99.23% |
 | v3: 5-seed ensemble trained on verified data | 99.21% |
-| **v3+v2 union (10 members)** | **99.31%** |
+| v3+v2 union (10 members) | 99.31% |
+| **v5: final campaign — ensemble + TTA + calibration, deepest verified layer** | **99.38%** |
+
+Final campaign artefacts (metrics, per-class report, confusion matrix,
+class biases, bundle config, training history and the restored campaign
+journal) are mirrored in [`results/campaign_v5/`](results/campaign_v5/)
+and published on [Hugging Face](https://huggingface.co/eng7mi/arabic-sign-language-translator).
 
 ## Training data | بيانات التدريب
 

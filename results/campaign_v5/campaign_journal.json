@@ -1,0 +1,98 @@
+[
+  {
+    "time": "2026-12-22T18:18:39+00:00",
+    "step": "fetch",
+    "status": "start",
+    "detail": ""
+  },
+  {
+    "time": "2026-12-22T18:18:40+00:00",
+    "step": "fetch",
+    "status": "done",
+    "detail": "2579 shards present"
+  },
+  {
+    "time": "2026-12-22T18:18:41+00:00",
+    "step": "combine",
+    "status": "start",
+    "detail": ""
+  },
+  {
+    "time": "2026-12-22T18:18:54+00:00",
+    "step": "combine",
+    "status": "error",
+    "detail": "class count mismatch: 63"
+  },
+  {
+    "time": "2026-12-22T18:20:27+00:00",
+    "step": "combine",
+    "status": "start",
+    "detail": ""
+  },
+  {
+    "time": "2026-12-22T18:20:41+00:00",
+    "step": "combine",
+    "status": "done",
+    "detail": "257879 rows, 32 classes, sources=['aasl', 'arasl', 'arsl21l', 'aslad']"
+  },
+  {
+    "time": "2026-12-22T18:20:42+00:00",
+    "step": "features",
+    "status": "start",
+    "detail": ""
+  },
+  {
+    "time": "2026-12-22T18:20:46+00:00",
+    "step": "features",
+    "status": "done",
+    "detail": "feature matrix cached"
+  },
+  {
+    "time": "2026-12-22T18:20:47+00:00",
+    "step": "clean",
+    "status": "start",
+    "detail": ""
+  },
+  {
+    "time": "2026-12-22T18:23:05+00:00",
+    "step": "clean",
+    "status": "start",
+    "detail": ""
+  },
+  {
+    "time": "2026-12-23T13:21:56+0000",
+    "step": "train:1111",
+    "status": "done",
+    "detail": "best val accuracy 0.9935"
+  },
+  {
+    "time": "2026-12-23T13:22:06+0000",
+    "step": "evaluate",
+    "status": "start",
+    "detail": ""
+  },
+  {
+    "time": "2026-12-23T13:22:26+0000",
+    "step": "evaluate",
+    "status": "done",
+    "detail": "test acc 0.9938 | min class recall 0.9854"
+  },
+  {
+    "time": "2026-12-23T13:22:26+0000",
+    "step": "bundle",
+    "status": "root",
+    "detail": "models/ensemble_v5/seed1111"
+  },
+  {
+    "time": "2026-12-23T13:22:37+0000",
+    "step": "campaign",
+    "status": "done",
+    "detail": "model bundle published"
+  },
+  {
+    "time": "2026-12-23T15:01:06+0000",
+    "step": "journal",
+    "status": "restored",
+    "detail": "finale restored after sandbox session loss; entries between 2026-12-22T18:23 and 2026-12-23T13:21 were lost locally and are only partially reconstructible from the HF commit history"
+  }
+]

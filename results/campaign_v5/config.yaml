@@ -1,0 +1,117 @@
+extraction:
+  max_num_hands: 2
+  min_detection_confidence: 0.3
+  upscale_short_side: 256
+  retry_scale_factors:
+  - 1.0
+  - 2.0
+  - 3.0
+  workers: 2
+  checkpoint_batch_size: 4000
+  max_batch_bytes: 268435456
+  max_image_long_side: 1024
+training:
+  model:
+    name: mlp
+    hidden_dims:
+    - 384
+    - 640
+    - 640
+    - 384
+    dropout: 0.1
+    activation: silu
+  optimizer:
+    epochs: 140
+    batch_size: 256
+    learning_rate: 0.003
+    weight_decay: 0.0001
+    label_smoothing: 0.02
+    early_stopping_patience: 18
+    num_workers: 0
+  augmentation:
+    enabled: true
+    max_rotation_degrees: 12.0
+    scale_jitter_range:
+    - 0.9
+    - 1.1
+    translation_std: 0.01
+    gaussian_noise_std: 0.005
+    probability: 0.85
+    seed: 1111
+  split:
+    train_ratio: 0.8
+    val_ratio: 0.1
+    test_ratio: 0.1
+    seed: 42
+smoothing:
+  window_size: 12
+  min_stable_frames: 5
+  min_confidence: 0.6
+cleaning:
+  n_folds: 5
+  seed: 42
+  n_estimators: 100
+  max_depth: 7
+  learning_rate: 0.25
+  duplicate_radius: 0.02
+  disagreement_threshold: 0.5
+  report_example_rows: 25
+  low_confidence_threshold: null
+campaign:
+  seeds:
+  - 101
+  - 202
+  - 303
+  - 404
+  - 505
+  dataset: cleaned
+  ensemble_dir: /home/z/my-project/arsl/models/ensemble_v2
+  publish_milestones: true
+  training:
+    model:
+      name: mlp
+      hidden_dims:
+      - 384
+      - 640
+      - 640
+      - 384
+      dropout: 0.1
+      activation: silu
+    optimizer:
+      epochs: 140
+      batch_size: 256
+      learning_rate: 0.003
+      weight_decay: 0.0001
+      label_smoothing: 0.02
+      early_stopping_patience: 18
+      num_workers: 0
+    augmentation:
+      enabled: true
+      max_rotation_degrees: 12.0
+      scale_jitter_range:
+      - 0.9
+      - 1.1
+      translation_std: 0.01
+      gaussian_noise_std: 0.005
+      probability: 0.85
+      seed: 0
+    split:
+      train_ratio: 0.8
+      val_ratio: 0.1
+      test_ratio: 0.1
+      seed: 42
+  tta:
+    enabled: true
+    views:
+    - - -12.0
+      - 1.0
+    - - -6.0
+      - 1.0
+    - - 6.0
+      - 1.0
+    - - 12.0
+      - 1.0
+    - - 0.0
+      - 0.92
+    - - 0.0
+      - 1.08

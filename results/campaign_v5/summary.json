@@ -1,0 +1,93 @@
+{
+  "campaign": "v5 final",
+  "completed_utc": "2026-12-23T13:22:37+00:00",
+  "headline": {
+    "test_accuracy": 0.9938,
+    "macro_precision": 0.9939,
+    "macro_recall": 0.9938,
+    "macro_f1": 0.9939,
+    "min_class_recall": 0.9854
+  },
+  "bundle_root_member": {
+    "seed": 1111,
+    "directory": "models/ensemble_v5/seed1111",
+    "best_val_accuracy": 0.9935,
+    "best_epoch": 95,
+    "epochs_run": 113,
+    "early_stopping_patience": 18,
+    "params_per_member": 636192
+  },
+  "final_test_split": {
+    "test_rows": 25081,
+    "per_source": {
+      "aslad": {
+        "rows": 18082,
+        "accuracy": 0.9971
+      },
+      "arasl": {
+        "rows": 4963,
+        "accuracy": 0.9849
+      },
+      "arsl21l": {
+        "rows": 1304,
+        "accuracy": 0.9847
+      },
+      "aasl": {
+        "rows": 732,
+        "accuracy": 0.9891
+      }
+    }
+  },
+  "worst_classes": [
+    {
+      "folder": "yaa",
+      "arabic": "ى",
+      "recall": 0.9854,
+      "support": 687
+    },
+    {
+      "folder": "haa",
+      "arabic": "ح",
+      "recall": 0.9855,
+      "support": 896
+    },
+    {
+      "folder": "gaaf",
+      "arabic": "ق",
+      "recall": 0.9857,
+      "support": 767
+    },
+    {
+      "folder": "dal",
+      "arabic": "د",
+      "recall": 0.9867,
+      "support": 675
+    },
+    {
+      "folder": "thal",
+      "arabic": "ذ",
+      "recall": 0.9886,
+      "support": 874
+    }
+  ],
+  "hf_publications": {
+    "model_repo": "eng7mi/arabic-sign-language-translator",
+    "dataset_repo": "eng7mi/arabic-sign-language-landmarks-dataset",
+    "dataset_published_variant": "round-2 verified (253,663 rows)",
+    "ensemble_member_bundles": [
+      101,
+      202,
+      303,
+      404,
+      505,
+      707,
+      909,
+      1111
+    ],
+    "final_publishes_utc": {
+      "member_seed_1111": "2026-12-23T13:22:05+00:00",
+      "final_bundle": "2026-12-23T13:22:36+00:00"
+    }
+  },
+  "provenance": "Compiled on 2026-12-23 from the published HF artifacts (metrics.json, class_biases.json, model card, commit history) and the campaign journal finale captured by the watchdog before the sandbox session loss."
+}

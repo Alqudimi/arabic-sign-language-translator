@@ -1,0 +1,412 @@
+{
+  "overall": {
+    "accuracy": 0.9938200231250748,
+    "macro_precision": 0.99393512141398,
+    "macro_recall": 0.9938215086555726,
+    "macro_f1": 0.9938738905842162
+  },
+  "per_class": [
+    {
+      "class_id": 0,
+      "folder": "ain",
+      "arabic": "ع",
+      "english": "Ain",
+      "precision": 0.9960212201591512,
+      "recall": 0.9960212201591512,
+      "f1": 0.9960212201591512,
+      "support": 754
+    },
+    {
+      "class_id": 1,
+      "folder": "al",
+      "arabic": "ال",
+      "english": "Al",
+      "precision": 1.0,
+      "recall": 0.9986033519553073,
+      "f1": 0.9993011879804332,
+      "support": 716
+    },
+    {
+      "class_id": 2,
+      "folder": "aleff",
+      "arabic": "ا",
+      "english": "Alif",
+      "precision": 0.998769987699877,
+      "recall": 0.996319018404908,
+      "f1": 0.9975429975429976,
+      "support": 815
+    },
+    {
+      "class_id": 3,
+      "folder": "bb",
+      "arabic": "ب",
+      "english": "Ba",
+      "precision": 0.9966329966329966,
+      "recall": 0.9899665551839465,
+      "f1": 0.9932885906040269,
+      "support": 598
+    },
+    {
+      "class_id": 4,
+      "folder": "dal",
+      "arabic": "د",
+      "english": "Dal",
+      "precision": 0.9895988112927192,
+      "recall": 0.9866666666666667,
+      "f1": 0.9881305637982196,
+      "support": 675
+    },
+    {
+      "class_id": 5,
+      "folder": "dha",
+      "arabic": "ظ",
+      "english": "Za",
+      "precision": 0.9961439588688946,
+      "recall": 0.9923175416133163,
+      "f1": 0.9942270686337396,
+      "support": 781
+    },
+    {
+      "class_id": 6,
+      "folder": "dhad",
+      "arabic": "ض",
+      "english": "Dad",
+      "precision": 0.9856459330143541,
+      "recall": 0.9951690821256038,
+      "f1": 0.9903846153846154,
+      "support": 828
+    },
+    {
+      "class_id": 7,
+      "folder": "fa",
+      "arabic": "ف",
+      "english": "Fa",
+      "precision": 0.9924242424242424,
+      "recall": 0.9934994582881906,
+      "f1": 0.9929615592853276,
+      "support": 923
+    },
+    {
+      "class_id": 8,
+      "folder": "gaaf",
+      "arabic": "ق",
+      "english": "Qaf",
+      "precision": 0.9921259842519685,
+      "recall": 0.9856584093872229,
+      "f1": 0.9888816219751472,
+      "support": 767
+    },
+    {
+      "class_id": 9,
+      "folder": "ghain",
+      "arabic": "غ",
+      "english": "Ghain",
+      "precision": 0.9951632406287787,
+      "recall": 0.9951632406287787,
+      "f1": 0.9951632406287787,
+      "support": 827
+    },
+    {
+      "class_id": 10,
+      "folder": "ha",
+      "arabic": "ه",
+      "english": "Ha",
+      "precision": 0.989522700814901,
+      "recall": 0.9941520467836257,
+      "f1": 0.9918319719953326,
+      "support": 855
+    },
+    {
+      "class_id": 11,
+      "folder": "haa",
+      "arabic": "ح",
+      "english": "Ha (heavy)",
+      "precision": 0.9843924191750278,
+      "recall": 0.9854910714285714,
+      "f1": 0.984941438929169,
+      "support": 896
+    },
+    {
+      "class_id": 12,
+      "folder": "jeem",
+      "arabic": "ج",
+      "english": "Jeem",
+      "precision": 0.9951456310679612,
+      "recall": 0.9963547995139733,
+      "f1": 0.9957498482088646,
+      "support": 823
+    },
+    {
+      "class_id": 13,
+      "folder": "kaaf",
+      "arabic": "ك",
+      "english": "Kaf",
+      "precision": 0.9963942307692307,
+      "recall": 0.9987951807228915,
+      "f1": 0.9975932611311673,
+      "support": 830
+    },
+    {
+      "class_id": 14,
+      "folder": "khaa",
+      "arabic": "خ",
+      "english": "Kha",
+      "precision": 0.9892984542211652,
+      "recall": 0.994026284348865,
+      "f1": 0.9916567342073898,
+      "support": 837
+    },
+    {
+      "class_id": 15,
+      "folder": "la",
+      "arabic": "لا",
+      "english": "La (lam-alef)",
+      "precision": 0.9961439588688946,
+      "recall": 0.9974259974259975,
+      "f1": 0.9967845659163987,
+      "support": 777
+    },
+    {
+      "class_id": 16,
+      "folder": "laam",
+      "arabic": "ل",
+      "english": "Lam",
+      "precision": 0.9973787680209698,
+      "recall": 0.9960732984293194,
+      "f1": 0.9967256057629339,
+      "support": 764
+    },
+    {
+      "class_id": 17,
+      "folder": "meem",
+      "arabic": "م",
+      "english": "Meem",
+      "precision": 0.9986468200270636,
+      "recall": 0.9959514170040485,
+      "f1": 0.9972972972972973,
+      "support": 741
+    },
+    {
+      "class_id": 18,
+      "folder": "nun",
+      "arabic": "ن",
+      "english": "Nun",
+      "precision": 0.9898605830164765,
+      "recall": 0.9949044585987261,
+      "f1": 0.9923761118170267,
+      "support": 785
+    },
+    {
+      "class_id": 19,
+      "folder": "ra",
+      "arabic": "ر",
+      "english": "Ra",
+      "precision": 0.9882659713168188,
+      "recall": 0.994750656167979,
+      "f1": 0.9914977109221713,
+      "support": 762
+    },
+    {
+      "class_id": 20,
+      "folder": "saad",
+      "arabic": "ص",
+      "english": "Sad",
+      "precision": 0.9864532019704434,
+      "recall": 0.9901112484548825,
+      "f1": 0.9882788402220851,
+      "support": 809
+    },
+    {
+      "class_id": 21,
+      "folder": "seen",
+      "arabic": "س",
+      "english": "Seen",
+      "precision": 0.9970414201183432,
+      "recall": 0.9985185185185185,
+      "f1": 0.997779422649889,
+      "support": 675
+    },
+    {
+      "class_id": 22,
+      "folder": "sheen",
+      "arabic": "ش",
+      "english": "Sheen",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 742
+    },
+    {
+      "class_id": 23,
+      "folder": "ta",
+      "arabic": "ط",
+      "english": "Ta",
+      "precision": 0.9951219512195122,
+      "recall": 0.9939098660170523,
+      "f1": 0.9945155393053017,
+      "support": 821
+    },
+    {
+      "class_id": 24,
+      "folder": "taa",
+      "arabic": "ت",
+      "english": "Ta (soft)",
+      "precision": 0.9920948616600791,
+      "recall": 0.9973509933774835,
+      "f1": 0.9947159841479525,
+      "support": 755
+    },
+    {
+      "class_id": 25,
+      "folder": "thaa",
+      "arabic": "ث",
+      "english": "Tha",
+      "precision": 0.9987228607918263,
+      "recall": 0.9974489795918368,
+      "f1": 0.998085513720485,
+      "support": 784
+    },
+    {
+      "class_id": 26,
+      "folder": "thal",
+      "arabic": "ذ",
+      "english": "Thal",
+      "precision": 0.9976905311778291,
+      "recall": 0.988558352402746,
+      "f1": 0.993103448275862,
+      "support": 874
+    },
+    {
+      "class_id": 27,
+      "folder": "toot",
+      "arabic": "ة",
+      "english": "Ta marbuta",
+      "precision": 0.9977272727272727,
+      "recall": 0.9943374858437146,
+      "f1": 0.9960294951786727,
+      "support": 883
+    },
+    {
+      "class_id": 28,
+      "folder": "waw",
+      "arabic": "و",
+      "english": "Waw",
+      "precision": 0.9936548223350253,
+      "recall": 0.9974522292993631,
+      "f1": 0.9955499046408137,
+      "support": 785
+    },
+    {
+      "class_id": 29,
+      "folder": "ya",
+      "arabic": "ي",
+      "english": "Ya",
+      "precision": 0.9916567342073898,
+      "recall": 0.9892984542211652,
+      "f1": 0.9904761904761905,
+      "support": 841
+    },
+    {
+      "class_id": 30,
+      "folder": "yaa",
+      "arabic": "ى",
+      "english": "Ya (alef maqsura)",
+      "precision": 0.9926686217008798,
+      "recall": 0.9854439592430859,
+      "f1": 0.9890430971512053,
+      "support": 687
+    },
+    {
+      "class_id": 31,
+      "folder": "zay",
+      "arabic": "ز",
+      "english": "Zay",
+      "precision": 0.9955156950672646,
+      "recall": 0.992548435171386,
+      "f1": 0.9940298507462687,
+      "support": 671
+    }
+  ],
+  "worst_classes": [
+    {
+      "class_id": 30,
+      "folder": "yaa",
+      "arabic": "ى",
+      "english": "Ya (alef maqsura)",
+      "precision": 0.9926686217008798,
+      "recall": 0.9854439592430859,
+      "f1": 0.9890430971512053,
+      "support": 687
+    },
+    {
+      "class_id": 11,
+      "folder": "haa",
+      "arabic": "ح",
+      "english": "Ha (heavy)",
+      "precision": 0.9843924191750278,
+      "recall": 0.9854910714285714,
+      "f1": 0.984941438929169,
+      "support": 896
+    },
+    {
+      "class_id": 8,
+      "folder": "gaaf",
+      "arabic": "ق",
+      "english": "Qaf",
+      "precision": 0.9921259842519685,
+      "recall": 0.9856584093872229,
+      "f1": 0.9888816219751472,
+      "support": 767
+    },
+    {
+      "class_id": 4,
+      "folder": "dal",
+      "arabic": "د",
+      "english": "Dal",
+      "precision": 0.9895988112927192,
+      "recall": 0.9866666666666667,
+      "f1": 0.9881305637982196,
+      "support": 675
+    },
+    {
+      "class_id": 26,
+      "folder": "thal",
+      "arabic": "ذ",
+      "english": "Thal",
+      "precision": 0.9976905311778291,
+      "recall": 0.988558352402746,
+      "f1": 0.993103448275862,
+      "support": 874
+    },
+    {
+      "class_id": 29,
+      "folder": "ya",
+      "arabic": "ي",
+      "english": "Ya",
+      "precision": 0.9916567342073898,
+      "recall": 0.9892984542211652,
+      "f1": 0.9904761904761905,
+      "support": 841
+    },
+    {
+      "class_id": 3,
+      "folder": "bb",
+      "arabic": "ب",
+      "english": "Ba",
+      "precision": 0.9966329966329966,
+      "recall": 0.9899665551839465,
+      "f1": 0.9932885906040269,
+      "support": 598
+    },
+    {
+      "class_id": 20,
+      "folder": "saad",
+      "arabic": "ص",
+      "english": "Sad",
+      "precision": 0.9864532019704434,
+      "recall": 0.9901112484548825,
+      "f1": 0.9882788402220851,
+      "support": 809
+    }
+  ]
+}
