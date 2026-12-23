@@ -25,6 +25,8 @@ from arsl.constants import (
     MODEL_BUNDLE_DIR,
     PROJECT_URL,
     UNIFIED_LANDMARKS_PATH,
+    VERIFIED2_LANDMARKS_PATH,
+    VERIFIED4_LANDMARKS_PATH,
     VERIFIED_LANDMARKS_PATH,
 )
 from arsl.data.sources import all_sources
