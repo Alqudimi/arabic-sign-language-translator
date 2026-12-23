@@ -32,6 +32,7 @@ from arsl.constants import (
     MODEL_BUNDLE_DIR,
     UNIFIED_LANDMARKS_PATH,
     VERIFIED2_LANDMARKS_PATH,
+    VERIFIED4_LANDMARKS_PATH,
     VERIFIED_LANDMARKS_PATH,
 )
 from arsl.data.cleaning import build_cleaned_dataset
@@ -305,6 +306,7 @@ def _dataset_path(name: str) -> Path:
         "cleaned": CLEANED_LANDMARKS_PATH,
         "verified": VERIFIED_LANDMARKS_PATH,
         "verified2": VERIFIED2_LANDMARKS_PATH,
+        "verified4": VERIFIED4_LANDMARKS_PATH,
     }
     if name not in variants:
         raise ValueError(

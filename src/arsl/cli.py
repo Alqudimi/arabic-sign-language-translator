@@ -64,9 +64,9 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     campaign.add_argument(
         "--dataset",
-        choices=["verified2", "verified", "cleaned", "unified"],
-        default="verified2",
-        help="Dataset variant to train on (default: verified2).",
+        choices=["verified4", "verified2", "verified", "cleaned", "unified"],
+        default="verified4",
+        help="Dataset variant to train on (default: verified4).",
     )
     campaign.add_argument(
         "--ensemble-dir", type=Path, default=None,
