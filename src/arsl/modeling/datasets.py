@@ -236,7 +236,6 @@ def create_dataloaders(
         ``(train_loader, val_loader, test_loader)``
     """
     del dataset_path  # table is already loaded; path kept for API symmetry
-    labels = table.column("class_id").to_numpy()
     train_rows, val_rows, test_rows = split_indices_of(table, split_config)
 
     train_x, train_y = build_matrices(table, train_rows)
