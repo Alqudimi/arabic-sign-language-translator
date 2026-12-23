@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import numpy as np
 
-from arsl.modeling.calibration import apply_class_biases, optimize_class_biases
+from arsl.modeling.calibration import (
+    apply_class_biases,
+    optimize_class_biases,
+    robust_class_biases,
+)
 
 
 def _skewed_probabilities(rows: int = 3000, seed: int = 3) -> tuple[np.ndarray, np.ndarray]:
@@ -60,6 +64,21 @@ def test_zero_biases_leave_probabilities_unchanged() -> None:
     unbiased = apply_class_biases(probabilities, np.zeros(3))
     expected = probabilities / probabilities.sum(axis=1, keepdims=True)
     np.testing.assert_allclose(unbiased, expected, atol=1e-9)
+
+
+def test_robust_biases_lift_the_floor_too() -> None:
+    """Fold-averaged tuning still promotes the weak class."""
+    probabilities, targets = _skewed_probabilities()
+    biases = robust_class_biases(probabilities, targets, num_classes=3, folds=4)
+    calibrated = apply_class_biases(probabilities, biases)
+    predictions = calibrated.argmax(axis=1)
+    recalls = [(predictions[targets == c] == c).mean() for c in range(3)]
+    uncalibrated_predictions = probabilities.argmax(axis=1)
+    uncalibrated_recalls = [
+        (uncalibrated_predictions[targets == c] == c).mean() for c in range(3)
+    ]
+    assert min(recalls) >= min(uncalibrated_recalls)
+    assert min(recalls) >= 0.99
 
 
 def test_biased_output_stays_normalised() -> None:

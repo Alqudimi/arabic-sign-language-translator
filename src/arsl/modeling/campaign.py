@@ -36,7 +36,7 @@ from arsl.constants import (
 )
 from arsl.data.cleaning import build_cleaned_dataset
 from arsl.logging_utils import get_logger
-from arsl.modeling.calibration import apply_class_biases, optimize_class_biases
+from arsl.modeling.calibration import apply_class_biases, robust_class_biases
 from arsl.modeling.datasets import build_feature_matrix, split_indices_of
 from arsl.modeling.evaluation import per_class_report, save_confusion_figure
 from arsl.modeling.models import build_model
@@ -211,7 +211,7 @@ def evaluate_ensemble(
 
     logger.info("Tuning per-class calibration on the validation split...")
     val_probs = ensemble_probability_matrix(members, features[val_rows], tta)
-    biases = optimize_class_biases(val_probs, labels[val_rows], len(CANONICAL_CLASS_ORDER))
+    biases = robust_class_biases(val_probs, labels[val_rows], len(CANONICAL_CLASS_ORDER))
     calibrated = apply_class_biases(augmented, biases)
     y_pred = calibrated.argmax(axis=1)
 

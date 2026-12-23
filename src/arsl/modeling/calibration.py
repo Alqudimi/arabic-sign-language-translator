@@ -91,6 +91,48 @@ def optimize_class_biases(
     return biases
 
 
+def robust_class_biases(
+    probabilities: np.ndarray,
+    targets: np.ndarray,
+    num_classes: int,
+    folds: int = 4,
+    seed: int = 7,
+) -> np.ndarray:
+    """Fold-averaged biases for stable validation-to-test transfer.
+
+    Tuning on the whole validation split overfits its specific quirks;
+    tuning on K-1 folds of it and averaging the K resulting bias vectors
+    keeps the direction while smoothing out the fold-specific optima.
+
+    Args:
+        probabilities: ``(N, C)`` validation class probabilities.
+        targets: ``(N,)`` validation labels.
+        num_classes: Number of classes ``C``.
+        folds: Number of validation folds (2+).
+        seed: Fold shuffling seed.
+
+    Returns:
+        The averaged ``(C,)`` bias vector.
+    """
+    from sklearn.model_selection import StratifiedKFold
+
+    if folds < 2 or len(targets) < 2 * folds:
+        return optimize_class_biases(probabilities, targets, num_classes)
+    splitter = StratifiedKFold(n_splits=folds, shuffle=True, random_state=seed)
+    tuned = [
+        optimize_class_biases(
+            probabilities[fit_rows], targets[fit_rows], num_classes
+        )
+        for fit_rows, _ in splitter.split(probabilities, targets)
+    ]
+    averaged = np.mean(tuned, axis=0)
+    logger.info(
+        "Robust class-bias calibration: averaged %d fold optima | max |bias| %.2f",
+        folds, float(np.abs(averaged).max()),
+    )
+    return averaged
+
+
 def _apply_biases(log_probs: np.ndarray, biases: np.ndarray) -> np.ndarray:
     """Renormalised log-probabilities after adding per-class biases."""
     biased = log_probs + biases
