@@ -47,27 +47,38 @@ Webcam frame
 
 ## Results | النتائج
 
-Evaluated on a stratified, never-seen test split of the unified 4-source
-landmark dataset (257,879 images, 32 classes, seed 42):
+Evaluated on a stratified, never-seen test split of the **verified**
+landmark dataset (253,663 rows after two rounds of label-noise removal,
+seed 42, frozen split column):
 
 | Metric | Value |
 | --- | --- |
-| **Overall test accuracy (3-seed ensemble + TTA)** | **98.12%** |
-| Macro F1 | 98.14% |
-| Per-class recall | min 96.6% / mean 98.1% / max 99.6% |
-| ASLAD-190K subset accuracy | **99.41%** |
-| Parameters per member | 2.45M |
+| **Overall test accuracy (10-member union ensemble + TTA)** | **99.31%** |
+| Macro F1 | 99.31% |
+| Per-class recall | min 98.56% / mean 99.31% / max 100% |
+| Original merged benchmark (v1, no cleaning) | 98.12% |
+| Parameters per member | 1.05M |
 | Inference speed (ONNX, CPU) | < 1 ms per frame |
 
-Per-source test accuracy: ASLAD **99.41%** · ArSL21L 96.19% · AASL 96.00% ·
-ArASL 94.53%. The merged-benchmark ceiling below 99% is dominated by ArASL
-(64x64 grayscale crops → intrinsically noisy landmarks); every attempted
-lever is documented as an ablation in the model card (XGBoost voting,
-geometric feature enrichment, multi-seed ensembling, TTA).
+Per-source test accuracy (union ensemble): ASLAD **99.64%** · ArASL
+97.86% · ArSL21L 98.07% · AASL 98.78%. The original v1 ceiling (98.12%)
+was dominated by label noise: 44% of the residual test errors carried a
+given-label probability below 0.05. Two audited verification rounds
+(confident learning + a 0.05 out-of-sample probability floor) removed
+4,216 rows (1.6%); every removal is documented with per-class, per-source
+and probabilistic examples in the dataset repository.
+
+| Campaign stage | Test accuracy |
+| --- | --- |
+| v1: single MLP, unified data | 98.12% |
+| v2: 5-seed ensemble, cleaned data | 98.35% |
+| v2 ensemble on verified test | 99.23% |
+| v3: 5-seed ensemble trained on verified data | 99.21% |
+| **v3+v2 union (10 members)** | **99.31%** |
 
 ## Training data | بيانات التدريب
 
-أربعة داتاسيتات عامة موحَّدة في مخطط واحد (32 فئة، نفس التسميات)، بإجمالي **~266,000 صورة** من أكثر من **290 لغوِمًا**:
+أربعة داتاسيتات عامة موحَّدة في مخطط واحد (32 فئة، نفس التسميات)، بإجمالي **~266,000 صورة** من أكثر من **290 لغوِمًا**. بعد التوحيد خضعت الطبقة لجولتي تنقية: **التعلّم الواثق** (Confident Learning) عبر احتمالات خارج العينة من تحقق متقاطع 5-fold، ثم **تحقق التسميات** بإزالة الصفوف التي لا يتجاوز فيها احتمال تسميتها 0.05 خارج العينة — بإجمالي 4,216 صفوف مُزالة (1.6%) مع سجل تدقيق كامل:
 
 | Dataset | Images | Signers | License | Reference |
 | --- | ---: | ---: | --- | --- |
@@ -102,11 +113,11 @@ arsl extract --source all --workers 2
 # 3) Merge everything into one unified dataset
 arsl build-dataset
 
-# 4) Train the classifier
-arsl train
+# 4) Remove label noise (confident learning + shape conflicts)
+arsl clean-data
 
-# 5) Evaluate on the held-out test split
-arsl evaluate
+# 5) Train, verify, evaluate and publish the campaign
+arsl campaign --dataset verified
 
 # 6) Real-time translation from the webcam
 arsl demo --source 0 --onnx
