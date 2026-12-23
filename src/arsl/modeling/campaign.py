@@ -122,11 +122,18 @@ def model_probability_matrix(model, features: np.ndarray, tta: TTAConfig) -> np.
 
 
 def ensemble_probability_matrix(
-    models: list, features: np.ndarray, tta: TTAConfig
+    models: list,
+    features: np.ndarray,
+    tta: TTAConfig,
+    weights: list[float] | None = None,
 ) -> np.ndarray:
-    """Mean softmax over ensemble members (each member already TTA-averaged)."""
+    """(Weighted) mean softmax over members (each TTA-averaged)."""
     member_probs = [model_probability_matrix(model, features, tta) for model in models]
-    return np.mean(member_probs, axis=0)
+    if weights is None:
+        return np.mean(member_probs, axis=0)
+    coefficients = np.asarray(weights, dtype=np.float64)
+    coefficients = coefficients / coefficients.sum()
+    return np.tensordot(coefficients, np.stack(member_probs), axes=(0, 0))
 
 
 def train_ensemble_member(
@@ -188,13 +195,16 @@ def evaluate_ensemble(
     tta: TTAConfig,
     output_dir: Path = MODEL_BUNDLE_DIR,
     campaign_dir: Path = CAMPAIGN_DIR,
+    member_weights: list[float] | None = None,
 ) -> dict[str, object]:
     """Evaluate the ensemble on the held-out test split.
 
     Produces the headline metrics.json + confusion.png (test-time augmented,
     per-class calibrated) in ``output_dir``, the tuned class biases
     (``class_biases.json``) used at inference, and a plain-vs-TTA-vs-
-    calibrated summary with per-source accuracy in ``campaign_dir``.
+    calibrated summary with per-source accuracy in ``campaign_dir``. Member
+    weights (e.g. per generation) default to a flat average; pass weights
+    tuned on the validation split to promote stronger members.
     """
     features, labels = build_feature_matrix(table)
     sources = np.asarray(table.column("source").to_pylist())
@@ -206,11 +216,15 @@ def evaluate_ensemble(
     logger.info("Evaluating %d ensemble members on %d test rows...",
                 len(members), len(test_y))
 
-    plain = ensemble_probability_matrix(members, test_x, TTAConfig(enabled=False))
-    augmented = ensemble_probability_matrix(members, test_x, tta)
+    plain = ensemble_probability_matrix(
+        members, test_x, TTAConfig(enabled=False), member_weights
+    )
+    augmented = ensemble_probability_matrix(members, test_x, tta, member_weights)
 
     logger.info("Tuning per-class calibration on the validation split...")
-    val_probs = ensemble_probability_matrix(members, features[val_rows], tta)
+    val_probs = ensemble_probability_matrix(
+        members, features[val_rows], tta, member_weights
+    )
     biases = robust_class_biases(val_probs, labels[val_rows], len(CANONICAL_CLASS_ORDER))
     calibrated = apply_class_biases(augmented, biases)
     y_pred = calibrated.argmax(axis=1)
@@ -234,6 +248,9 @@ def evaluate_ensemble(
     summary: dict[str, object] = {
         "num_members": len(members),
         "test_rows": len(test_y),
+        "member_weights": (
+            [round(float(w), 3) for w in member_weights] if member_weights else None
+        ),
         "overall_plain": compute_metrics(test_y, plain.argmax(axis=1)),
         "overall_tta": compute_metrics(test_y, augmented.argmax(axis=1)),
         "overall_calibrated": compute_metrics(test_y, y_pred),
