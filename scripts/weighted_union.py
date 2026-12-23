@@ -27,7 +27,6 @@ def main() -> None:
     table = pq.read_table(TABLE)
     features, labels = build_feature_matrix(table)
     _, val_rows, test_rows = split_indices_of(table, CampaignConfig().training.split)
-    config = CampaignConfig()
 
     member_probs: list[np.ndarray] = []
     from pathlib import Path
