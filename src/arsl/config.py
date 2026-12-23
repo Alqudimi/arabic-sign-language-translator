@@ -8,10 +8,12 @@ run and every published model bundle carries its exact provenance.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field, fields
+from pathlib import Path
 from typing import Any
 
 import yaml
 
+from arsl.constants import ENSEMBLE_DIR
 from arsl.exceptions import ArslError
 
 
@@ -148,8 +150,11 @@ class CampaignConfig:
 
     #: Random seeds of the ensemble members (one model per seed).
     seeds: tuple[int, ...] = (101, 202, 303, 404, 505)
-    #: Train on the cleaned dataset (falls back to the unified one).
-    use_cleaned: bool = True
+    #: Dataset variant trained on: "verified" (round-2 label verification),
+    #: "cleaned" (round-1 confident learning) or "unified" (raw merge).
+    dataset: str = "cleaned"
+    #: Directory the ensemble members are trained into.
+    ensemble_dir: Path = ENSEMBLE_DIR
     #: Publish strong results to Hugging Face immediately after each milestone.
     publish_milestones: bool = True
     #: Per-member training configuration (shared architecture, own seed).
@@ -186,6 +191,8 @@ class PipelineConfig:
 
 def _to_builtin(value: Any) -> Any:
     """Recursively convert dataclass values into plain YAML-friendly types."""
+    if isinstance(value, Path):
+        return str(value)
     if hasattr(value, "__dataclass_fields__"):
         return {k: _to_builtin(v) for k, v in asdict(value).items()}
     if isinstance(value, dict):
@@ -209,8 +216,15 @@ def from_yaml(payload: str) -> PipelineConfig:
     """Rebuild a :class:`PipelineConfig` from a YAML string."""
 
     def build(dataclass_type: type, data: dict[str, Any]) -> Any:
-        known = {f.name for f in fields(dataclass_type)}
-        kwargs = {key: value for key, value in data.items() if key in known}
+        known = {field.name: field for field in fields(dataclass_type)}
+        kwargs: dict[str, Any] = {}
+        for key, value in data.items():
+            spec = known.get(key)
+            if spec is None:
+                continue
+            if "Path" in str(spec.type) and isinstance(value, str):
+                value = Path(value)
+            kwargs[key] = value
         return dataclass_type(**kwargs)
 
     raw = yaml.safe_load(payload) or {}

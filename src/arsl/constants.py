@@ -33,6 +33,7 @@ OUTPUTS_DIR = PROJECT_ROOT / "outputs"
 
 UNIFIED_LANDMARKS_PATH = PROCESSED_DATA_DIR / "unified_landmarks.parquet"
 CLEANED_LANDMARKS_PATH = PROCESSED_DATA_DIR / "cleaned_landmarks.parquet"
+VERIFIED_LANDMARKS_PATH = PROCESSED_DATA_DIR / "verified_landmarks.parquet"
 CLEANING_REPORT_PATH = PROCESSED_DATA_DIR / "cleaning_report.json"
 LABEL_MAPPING_PATH = PROCESSED_DATA_DIR / "label_mappings.json"
 MODEL_BUNDLE_DIR = MODELS_DIR / "bundle"

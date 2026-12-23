@@ -63,8 +63,12 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "campaign", help="Run the improvement campaign (clean -> ensemble -> publish)."
     )
     campaign.add_argument(
-        "--skip-clean", action="store_true",
-        help="Train on the unified dataset instead of the cleaned one.",
+        "--dataset", choices=["verified", "cleaned", "unified"], default="verified",
+        help="Dataset variant to train on (default: verified).",
+    )
+    campaign.add_argument(
+        "--ensemble-dir", type=Path, default=None,
+        help="Directory for ensemble members (default: per-variant directory).",
     )
     campaign.add_argument(
         "--no-publish", action="store_true",
@@ -192,13 +196,14 @@ def _command_campaign(args: argparse.Namespace) -> int:
     seeds = tuple(int(s) for s in args.seeds.split(",")) if args.seeds else None
     config = CampaignConfig(
         seeds=seeds or CampaignConfig().seeds,
-        use_cleaned=not args.skip_clean,
+        dataset=args.dataset,
+        ensemble_dir=args.ensemble_dir or CampaignConfig().ensemble_dir,
         publish_milestones=not args.no_publish,
     )
     summary = run_campaign(config)
     print(json.dumps(
         {
-            "test_accuracy": summary["overall_tta"]["accuracy"],
+            "test_accuracy": summary["overall_calibrated"]["accuracy"],
             "min_class_recall": summary["min_class_recall"],
             "classes_below_99_recall": summary["classes_below_99_recall"],
         },

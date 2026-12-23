@@ -28,10 +28,10 @@ from arsl.constants import (
     CAMPAIGN_JOURNAL_PATH,
     CANONICAL_CLASS_ORDER,
     CLEANED_LANDMARKS_PATH,
-    ENSEMBLE_DIR,
     ENSEMBLE_MEMBER_DIRNAME,
     MODEL_BUNDLE_DIR,
     UNIFIED_LANDMARKS_PATH,
+    VERIFIED_LANDMARKS_PATH,
 )
 from arsl.data.cleaning import build_cleaned_dataset
 from arsl.logging_utils import get_logger
@@ -280,20 +280,33 @@ def evaluate_ensemble(
     return summary
 
 
+def _dataset_path(name: str) -> Path:
+    """Resolve a dataset variant name to its parquet path."""
+    variants = {
+        "unified": UNIFIED_LANDMARKS_PATH,
+        "cleaned": CLEANED_LANDMARKS_PATH,
+        "verified": VERIFIED_LANDMARKS_PATH,
+    }
+    if name not in variants:
+        raise ValueError(
+            f"Unknown dataset variant '{name}'. Valid: {', '.join(variants)}"
+        )
+    return variants[name]
+
+
 def _resolve_dataset(config: CampaignConfig, journal: CampaignJournal) -> tuple[Path, pa.Table]:
     """Return the campaign dataset, cleaning first when needed."""
-    if config.use_cleaned:
-        if not CLEANED_LANDMARKS_PATH.is_file():
-            journal.append("clean", "start")
-            report = build_cleaned_dataset(config=None)
-            journal.append(
-                "clean", "done",
-                f"kept {report.kept_rows}/{report.total_rows} rows "
-                f"({report.removed_rows} removed)",
-            )
-            _publish_dataset_milestone(config)
-        return CLEANED_LANDMARKS_PATH, pq.read_table(CLEANED_LANDMARKS_PATH)
-    return UNIFIED_LANDMARKS_PATH, pq.read_table(UNIFIED_LANDMARKS_PATH)
+    if config.dataset == "cleaned" and not CLEANED_LANDMARKS_PATH.is_file():
+        journal.append("clean", "start")
+        report = build_cleaned_dataset(config=None)
+        journal.append(
+            "clean", "done",
+            f"kept {report.kept_rows}/{report.total_rows} rows "
+            f"({report.removed_rows} removed)",
+        )
+        _publish_dataset_milestone(config)
+    path = _dataset_path(config.dataset)
+    return path, pq.read_table(path)
 
 
 def _publish_dataset_milestone(config: CampaignConfig) -> None:
@@ -338,7 +351,7 @@ def _train_members(
     """Train (or resume) every ensemble member; returns their directories."""
     member_dirs: list[Path] = []
     for seed in config.seeds:
-        member_dir = ENSEMBLE_DIR / ENSEMBLE_MEMBER_DIRNAME.format(seed)
+        member_dir = config.ensemble_dir / ENSEMBLE_MEMBER_DIRNAME.format(seed)
         if (member_dir / "model.pt").is_file():
             logger.info("Member seed=%d already trained - skipping.", seed)
             journal.append(f"train:{seed}", "resume", str(member_dir))

@@ -184,7 +184,9 @@ def assign_split_column(table: pa.Table, split_config: SplitConfig) -> pa.Table:
     )
 
 
-def split_indices_of(table: pa.Table, split_config: SplitConfig) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def split_indices_of(
+    table: pa.Table, split_config: SplitConfig
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Row indices per split, honouring a stored ``split`` column.
 
     Falls back to recomputing the stratified split when the column is
