@@ -369,6 +369,43 @@ def _train_members(
     return member_dirs
 
 
+_BUNDLE_ROOT_FILES = (
+    "model.pt",
+    "model.onnx",
+    "best_state.pt",
+    "config.yaml",
+    "labels.json",
+    "training_history.json",
+)
+
+
+def refresh_bundle_root(member_dirs: list[Path], bundle_dir: Path) -> Path:
+    """Copy the strongest member's artefacts into the bundle root.
+
+    The published bundle keeps a coherent single-model fast path (ONNX +
+    Torch weights of the best-validation member) next to the ensemble
+    metrics, so the root never mixes model generations.
+
+    Returns:
+        The member directory that was promoted to the root.
+    """
+    import json
+    import shutil
+
+    def val_accuracy(directory: Path) -> float:
+        payload = json.loads((directory / "metrics.json").read_text(encoding="utf-8"))
+        return float(payload.get("best_val_accuracy", 0.0))
+
+    best = max(member_dirs, key=val_accuracy)
+    bundle_dir.mkdir(parents=True, exist_ok=True)
+    for name in _BUNDLE_ROOT_FILES:
+        source = best / name
+        if source.is_file():
+            shutil.copyfile(source, bundle_dir / name)
+    logger.info("Bundle root refreshed from %s", best)
+    return best
+
+
 def run_campaign(
     config: CampaignConfig | None = None,
     bundle_dir: Path = MODEL_BUNDLE_DIR,
@@ -376,8 +413,9 @@ def run_campaign(
     """Execute the full improvement campaign end to end.
 
     Steps: clean (when needed) -> train every member -> evaluate the
-    ensemble with TTA -> publish the final bundle. The journal records
-    every transition; already-finished members are resumed, never redone.
+    ensemble with TTA -> refresh the bundle root -> publish the final
+    bundle. The journal records every transition; already-finished members
+    are resumed, never redone.
     """
     campaign_config = config or CampaignConfig()
     journal = CampaignJournal()
@@ -397,9 +435,12 @@ def run_campaign(
     )
     journal.append(
         "evaluate", "done",
-        f"test acc {summary['overall_tta']['accuracy']:.4f} | "
+        f"test acc {summary['overall_calibrated']['accuracy']:.4f} | "
         f"min class recall {summary['min_class_recall']:.4f}",
     )
+
+    promoted = refresh_bundle_root(member_dirs, bundle_dir)
+    journal.append("bundle", "root", str(promoted))
 
     _publish_model_milestone(campaign_config)
     journal.append("campaign", "done", "model bundle published")
@@ -411,6 +452,7 @@ __all__ = [
     "ensemble_probability_matrix",
     "evaluate_ensemble",
     "model_probability_matrix",
+    "refresh_bundle_root",
     "run_campaign",
     "train_ensemble_member",
     "tta_view",
