@@ -208,7 +208,7 @@ def _arsl21l_payloads(raw_dir: Path) -> Iterator[ImagePayload]:
         for batch in parquet.iter_batches(batch_size=256):
             images = batch.column("image").to_pylist()
             labels = batch.column("label").to_pylist()
-            for local_index, (image, label_id) in enumerate(zip(images, labels)):
+            for local_index, (image, label_id) in enumerate(zip(images, labels, strict=True)):
                 data = image["bytes"] if isinstance(image, dict) else image
                 yield ImagePayload(
                     image_id=f"arsl21l/{parquet_path.name}#{row_offset + local_index:06d}",

@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import numpy as np
-
-from arsl.config import CleaningConfig
 from arsl.data.cleaning import (
     build_cleaned_dataset,
     find_label_issues,
     find_shape_conflicts,
 )
+
+from arsl.config import CleaningConfig
 from arsl.modeling.datasets import build_feature_matrix
 from tests.conftest import make_landmark_table
 

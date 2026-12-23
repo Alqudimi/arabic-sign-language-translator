@@ -60,9 +60,7 @@ AASL_ALIASES: dict[str, str] = {
     "Zain": "zay",
 }
 
-_ALIASES = dict.fromkeys(CANONICAL_CLASS_ORDER, None) | {
-    alias: canonical for alias, canonical in AASL_ALIASES.items()
-}
+_ALIASES = dict.fromkeys(CANONICAL_CLASS_ORDER, None) | dict(AASL_ALIASES)
 
 
 def to_canonical_label(source: str, native_label: str) -> str | None:
@@ -160,7 +158,7 @@ def build_unified_dataset(
 
     schema = unified_schema()
     table = pa.table(
-        {name: pa.array(values, type=type_) for name, type_ in schema.items()}
+        {name: pa.array(arrays[name], type=type_) for name, type_ in schema.items()}
     )
     pq.write_table(table, output_path)
     logger.info(

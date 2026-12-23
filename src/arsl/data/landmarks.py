@@ -109,7 +109,7 @@ def build_cascade(config: ExtractionConfig) -> tuple[CascadeStep, ...]:
     for factor in config.retry_scale_factors:
         if factor <= 1.0:
             continue
-        label = f"pad1-up{int(round(factor))}-bilateral"
+        label = f"pad1-up{round(factor)}-bilateral"
 
         def _step(image: np.ndarray, f: float = factor) -> np.ndarray:
             return _bilateral(_upscale(_replicate_pad(image, 1), f))
@@ -252,7 +252,7 @@ def _cascade_from_serialised(
         return CascadeStep(name, _step, upscale_only=True)
 
     cascade = []
-    for name, upscale_only in steps:
+    for name, _ in steps:
         if name in builders:
             cascade.append(builders[name]())
         elif "-up" in name:
@@ -321,7 +321,7 @@ def detect_hand_landmarks(
             continue
         try:
             detection = landmarker.detect(_to_mediapipe_image(prepared))
-        except Exception:  # noqa: BLE001 - one bad variant must not kill the run
+        except Exception:  # one bad variant must not kill the run
             continue
         if not detection.hand_landmarks:
             continue
