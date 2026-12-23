@@ -36,7 +36,7 @@ from arsl.constants import (
 from arsl.data.cleaning import build_cleaned_dataset
 from arsl.logging_utils import get_logger
 from arsl.modeling.calibration import apply_class_biases, optimize_class_biases
-from arsl.modeling.datasets import build_feature_matrix, stratified_split_indices
+from arsl.modeling.datasets import build_feature_matrix, split_indices_of
 from arsl.modeling.evaluation import per_class_report, save_confusion_figure
 from arsl.modeling.models import build_model
 from arsl.modeling.persistence import export_onnx, save_bundle
@@ -197,7 +197,7 @@ def evaluate_ensemble(
     """
     features, labels = build_feature_matrix(table)
     sources = np.asarray(table.column("source").to_pylist())
-    _, val_rows, test_rows = stratified_split_indices(labels, training.split)
+    _, val_rows, test_rows = split_indices_of(table, training.split)
     test_x, test_y = features[test_rows], labels[test_rows]
     test_sources = sources[test_rows]
 

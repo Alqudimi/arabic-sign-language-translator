@@ -162,6 +162,44 @@ def stratified_split_indices(
     )
 
 
+_SPLIT_COLUMN = "split"
+_SPLIT_VALUES = ("train", "val", "test")
+
+
+def assign_split_column(table: pa.Table, split_config: SplitConfig) -> pa.Table:
+    """Persist the stratified split as a ``split`` column on the table.
+
+    Later cleaning passes can drop rows while keeping every survivor's split
+    membership unchanged, which prevents train/test leakage without
+    re-splitting (and therefore without retraining).
+    """
+    labels = table.column("class_id").to_numpy()
+    train_rows, val_rows, test_rows = stratified_split_indices(labels, split_config)
+    splits = np.empty(len(labels), dtype=object)
+    splits[train_rows] = "train"
+    splits[val_rows] = "val"
+    splits[test_rows] = "test"
+    return table.append_column(
+        _SPLIT_COLUMN, pa.array(list(splits), type=pa.string())
+    )
+
+
+def split_indices_of(table: pa.Table, split_config: SplitConfig) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Row indices per split, honouring a stored ``split`` column.
+
+    Falls back to recomputing the stratified split when the column is
+    absent (fresh tables, unit tests).
+    """
+    if _SPLIT_COLUMN in table.column_names:
+        values = np.asarray(table.column(_SPLIT_COLUMN).to_pylist())
+        return (
+            np.flatnonzero(values == "train"),
+            np.flatnonzero(values == "val"),
+            np.flatnonzero(values == "test"),
+        )
+    return stratified_split_indices(table.column("class_id").to_numpy(), split_config)
+
+
 def build_split_matrices(
     table: pa.Table, split_config: SplitConfig
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
@@ -197,7 +235,7 @@ def create_dataloaders(
     """
     del dataset_path  # table is already loaded; path kept for API symmetry
     labels = table.column("class_id").to_numpy()
-    train_rows, val_rows, test_rows = stratified_split_indices(labels, split_config)
+    train_rows, val_rows, test_rows = split_indices_of(table, split_config)
 
     train_x, train_y = build_matrices(table, train_rows)
     val_x, val_y = build_matrices(table, val_rows)
@@ -218,10 +256,12 @@ def create_dataloaders(
 
 __all__ = [
     "LandmarkDataset",
+    "assign_split_column",
     "build_feature_matrix",
     "build_feature_vector_from_row",
     "build_matrices",
     "build_split_matrices",
     "create_dataloaders",
+    "split_indices_of",
     "stratified_split_indices",
 ]

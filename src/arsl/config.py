@@ -73,6 +73,10 @@ class CleaningConfig:
     disagreement_threshold: float = 0.50
     #: Rows shown in the audit-trail examples of the cleaning report.
     report_example_rows: int = 25
+    #: Optional second-round rule: rows whose out-of-sample probability of
+    #: their own label falls below this threshold are removed outright
+    #: (essentially-certain wrong labels; None disables the rule).
+    low_confidence_threshold: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
