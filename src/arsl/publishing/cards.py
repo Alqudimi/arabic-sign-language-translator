@@ -24,6 +24,8 @@ from arsl.constants import (
     LICENSE_URL,
     MODEL_BUNDLE_DIR,
     PROJECT_URL,
+    UNIFIED_LANDMARKS_PATH,
+    VERIFIED_LANDMARKS_PATH,
 )
 from arsl.data.sources import all_sources
 
@@ -309,6 +311,66 @@ uv sync --all-extras && uv run arsl demo --source 0 --onnx
 """
 
 
+def _current_published_parquet() -> Path | None:
+    """The parquet the dataset publisher currently ships, if any."""
+    for candidate in (VERIFIED_LANDMARKS_PATH, CLEANED_LANDMARKS_PATH):
+        if candidate.is_file():
+            return candidate
+    return UNIFIED_LANDMARKS_PATH if UNIFIED_LANDMARKS_PATH.is_file() else None
+
+
+def _round_table(title: str, report: dict, note: str) -> str:
+    """One markdown table describing a cleaning / verification round."""
+    return f"""
+### {title}
+
+{note}
+
+| Quantity | Value |
+| --- | ---: |
+| Input rows | {report['total_rows']:,} |
+| Kept | {report['kept_rows']:,} |
+| Removed | {report['removed_rows']:,} |
+| - confident-learning label issues | {report['label_issue_rows']:,} |
+| - near-duplicate conflicts | {report['conflict_rows']:,} |
+| - essentially-certain wrong labels | {report.get('low_confidence_rows', 0):,} |
+"""
+
+
+def _cleaning_section(published: Path | None) -> str:
+    """Audit-trail section for the cleaning rounds behind the published layer."""
+    if published is None:
+        return ""
+    base = published.parent
+    cleaning = _read_json(base / "cleaning_report.json")
+    verification = _read_json(base / "verification_report.json")
+    if not cleaning and not verification:
+        return ""
+    parts = ["\n## Label-noise cleaning and verification\n"]
+    if cleaning:
+        parts.append(_round_table(
+            "Round 1 - confident-learning cleaning",
+            cleaning,
+            "Confident learning (Northcutt et al., 2021) over 5-fold "
+            "cross-validated XGBoost out-of-sample probabilities plus "
+            "near-duplicate conflict detection (cKDTree):",
+        ))
+    if verification:
+        parts.append(_round_table(
+            "Round 2 - label verification",
+            verification,
+            "Rows whose out-of-sample probability of their own label fell "
+            "below 0.05 (essentially-certain wrong labels) were removed. "
+            "Split membership is stored as a column and never re-assigned, "
+            "so later evaluations stay leak-free without retraining:",
+        ))
+    parts.append(
+        "\nRemovals are audited per class, per source and with probabilistic "
+        "examples in the report files. Every row keeps its provenance columns.\n"
+    )
+    return "".join(parts)
+
+
 def build_dataset_card() -> str:
     """Markdown card for the landmark dataset repository."""
     rows = ["| Class | Arabic | English |", "| --- | --- | --- |"]
@@ -326,35 +388,11 @@ def build_dataset_card() -> str:
             f"| {manifest.license_name} | {manifest.citation} |"
         )
 
-    published = CLEANED_LANDMARKS_PATH if CLEANED_LANDMARKS_PATH.is_file() else None
+    published = _current_published_parquet()
     size_note = (
         f"{published.stat().st_size / 1e6:.1f} MB (parquet)" if published else "n/a"
     )
-    cleaning_report = _read_json(
-        published.with_name("cleaning_report.json")
-    ) if published else None
-    cleaning_section = ""
-    if cleaning_report:
-        cleaning_section = f"""
-
-## Label-noise cleaning (v2)
-
-The published layer was cleaned with confident learning (Northcutt et al.,
-2021) over 5-fold cross-validated XGBoost out-of-sample probabilities plus
-near-duplicate conflict detection (cKDTree):
-
-| Quantity | Value |
-| --- | ---: |
-| Total unified rows | {cleaning_report['total_rows']:,} |
-| Kept | {cleaning_report['kept_rows']:,} |
-| Removed | {cleaning_report['removed_rows']:,} |
-| - confident-learning label issues | {cleaning_report['label_issue_rows']:,} |
-| - near-duplicate conflicts | {cleaning_report['conflict_rows']:,} |
-| - overlap (both detectors) | {cleaning_report['overlap_rows']:,} |
-
-Removals are audited in `cleaning_report.json` (per class, per source, with
-probabilistic examples). This layer keeps every row's provenance column.
-"""
+    cleaning_section = _cleaning_section(published)
 
     return f"""{_FRONT_MATTER_TEMPLATE.format(
         license="cc-by-sa-4.0",
