@@ -12,7 +12,6 @@ from pathlib import Path
 import pyarrow.parquet as pq
 
 from arsl.config import CleaningConfig, SplitConfig
-from arsl.constants import PROCESSED_DATA_DIR
 from arsl.data.cleaning import build_cleaned_dataset
 from arsl.modeling.datasets import assign_split_column
 
