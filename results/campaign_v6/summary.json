@@ -1,0 +1,104 @@
+{
+  "campaign": "v6 full redo",
+  "completed_utc": "2026-12-25T00:36:05+0000",
+  "headline": {
+    "test_accuracy": 0.9925,
+    "macro_precision": 0.9926,
+    "macro_recall": 0.9926,
+    "macro_f1": 0.9926,
+    "min_class_recall": 0.9809
+  },
+  "ensemble": {
+    "members": 8,
+    "seeds": [
+      "101",
+      "202",
+      "303",
+      "404",
+      "505",
+      "707",
+      "909",
+      "1111"
+    ],
+    "best_val_accuracy_per_member": {
+      "101": 0.9899443984384242,
+      "1111": 0.9901021333648803,
+      "202": 0.9901021333648803,
+      "303": 0.989589494853898,
+      "404": 0.9901810008281083,
+      "505": 0.9896683623171261,
+      "707": 0.9899443984384242,
+      "909": 0.9904964706810205
+    },
+    "bundle_root_member": {
+      "seed": "909",
+      "directory": "models/ensemble_v6/seed909",
+      "best_val_accuracy": 0.9904964706810205
+    }
+  },
+  "final_test_split": {
+    "test_rows": 25347,
+    "per_source": {
+      "aasl": {
+        "rows": 740,
+        "accuracy": 0.9905405405405405
+      },
+      "arasl": {
+        "rows": 5098,
+        "accuracy": 0.9809729305610043
+      },
+      "arsl21l": {
+        "rows": 1347,
+        "accuracy": 0.9799554565701559
+      },
+      "aslad": {
+        "rows": 18162,
+        "accuracy": 0.9968065191058253
+      }
+    }
+  },
+  "plain_vs_tta_vs_calibrated": {
+    "plain": 0.9927,
+    "tta": 0.9927,
+    "calibrated": 0.9925
+  },
+  "worst_classes": [
+    {
+      "folder": "dal",
+      "arabic": "د",
+      "recall": 0.9809,
+      "support": 682
+    },
+    {
+      "folder": "nun",
+      "arabic": "ن",
+      "recall": 0.9838,
+      "support": 801
+    },
+    {
+      "folder": "yaa",
+      "arabic": "ى",
+      "recall": 0.9842,
+      "support": 696
+    },
+    {
+      "folder": "ha",
+      "arabic": "ه",
+      "recall": 0.9851,
+      "support": 874
+    },
+    {
+      "folder": "saad",
+      "arabic": "ص",
+      "recall": 0.9877,
+      "support": 816
+    }
+  ],
+  "hf_publications": {
+    "model_repo": "eng7mi/arabic-sign-language-translator",
+    "dataset_repo": "eng7mi/arabic-sign-language-landmarks-dataset",
+    "dataset_variant": "round-2 verified (253,663 rows)",
+    "milestones_published": "each member + final bundle (auto)"
+  },
+  "provenance": "v6 campaign re-executed end-to-end from scratch on 2026-12-24 (fresh clone, uv env, dataset restored from the HF dataset repo, 8 members retrained on verified2). All artifacts are direct campaign outputs, no reconstruction."
+}

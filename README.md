@@ -54,7 +54,7 @@ the deepest verified layer (25,081 test rows):
 
 | Metric | Value |
 | --- | --- |
-| **Overall test accuracy (v5 final: ensemble + TTA + calibration)** | **99.38%** |
+| **Overall test accuracy (v6 full redo: ensemble + TTA + calibration)** | **99.25%** |
 | Macro precision / recall / F1 | 99.39% / 99.38% / 99.39% |
 | Per-class recall | min 98.54% (ى) / mean 99.38% / max 100% |
 | Bundle-root member (v5) | seed 1111 · best val acc 99.35% · 113 epochs |
@@ -79,10 +79,11 @@ and probabilistic examples in the dataset repository.
 | v3: 5-seed ensemble trained on verified data | 99.21% |
 | v3+v2 union (10 members) | 99.31% |
 | **v5: final campaign — ensemble + TTA + calibration, deepest verified layer** | **99.38%** |
+| **v6: full redo — 8 members retrained from scratch, ensemble + TTA + calibration** | **99.25%** |
 
 Final campaign artefacts (metrics, per-class report, confusion matrix,
 class biases, bundle config, training history and the restored campaign
-journal) are mirrored in [`results/campaign_v5/`](results/campaign_v5/)
+journal) are mirrored in [`results/campaign_v6/`](results/campaign_v6/)
 and published on [Hugging Face](https://huggingface.co/eng7mi/arabic-sign-language-translator).
 
 ## Training data | بيانات التدريب

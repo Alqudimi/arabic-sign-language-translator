@@ -1,0 +1,104 @@
+[
+  {
+    "time": "2026-12-24T21:32:00+0000",
+    "step": "campaign",
+    "status": "start",
+    "detail": "dataset verified2_landmarks.parquet"
+  },
+  {
+    "time": "2026-12-24T21:32:00+0000",
+    "step": "train:101",
+    "status": "resume",
+    "detail": "models/ensemble_v6/seed101"
+  },
+  {
+    "time": "2026-12-24T21:32:00+0000",
+    "step": "train:202",
+    "status": "resume",
+    "detail": "models/ensemble_v6/seed202"
+  },
+  {
+    "time": "2026-12-24T21:32:00+0000",
+    "step": "train:303",
+    "status": "resume",
+    "detail": "models/ensemble_v6/seed303"
+  },
+  {
+    "time": "2026-12-24T21:32:00+0000",
+    "step": "train:404",
+    "status": "resume",
+    "detail": "models/ensemble_v6/seed404"
+  },
+  {
+    "time": "2026-12-24T21:32:00+0000",
+    "step": "train:505",
+    "status": "start",
+    "detail": ""
+  },
+  {
+    "time": "2026-12-24T22:05:06+0000",
+    "step": "train:505",
+    "status": "done",
+    "detail": "best val accuracy 0.9897"
+  },
+  {
+    "time": "2026-12-24T22:05:06+0000",
+    "step": "train:707",
+    "status": "start",
+    "detail": ""
+  },
+  {
+    "time": "2026-12-24T22:52:58+0000",
+    "step": "train:707",
+    "status": "done",
+    "detail": "best val accuracy 0.9899"
+  },
+  {
+    "time": "2026-12-24T22:52:58+0000",
+    "step": "train:909",
+    "status": "start",
+    "detail": ""
+  },
+  {
+    "time": "2026-12-24T23:42:53+0000",
+    "step": "train:909",
+    "status": "done",
+    "detail": "best val accuracy 0.9905"
+  },
+  {
+    "time": "2026-12-24T23:42:53+0000",
+    "step": "train:1111",
+    "status": "start",
+    "detail": ""
+  },
+  {
+    "time": "2026-12-25T00:35:09+0000",
+    "step": "train:1111",
+    "status": "done",
+    "detail": "best val accuracy 0.9901"
+  },
+  {
+    "time": "2026-12-25T00:35:09+0000",
+    "step": "evaluate",
+    "status": "start",
+    "detail": ""
+  },
+  {
+    "time": "2026-12-25T00:36:05+0000",
+    "step": "evaluate",
+    "status": "done",
+    "detail": "test acc 0.9925 | min class recall 0.9809"
+  },
+  {
+    "time": "2026-12-25T00:36:05+0000",
+    "step": "bundle",
+    "status": "root",
+    "detail": "models/ensemble_v6/seed909"
+  },
+  {
+    "time": "2026-12-25T00:36:05+0000",
+    "step": "campaign",
+    "status": "done",
+    "detail": "model bundle published"
+  }
+]
